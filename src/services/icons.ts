@@ -28,3 +28,13 @@ export function iconSvg(icon: string, attrs: Record<string, string> = {}): strin
     ...attrs
   });
 }
+
+/**
+ * アイコンがローカルのアイコンセットにあるか。astro-icon は無いアイコンでビルドを落とすので、事前に確かめる。
+ * Whether the icon exists in the local icon sets. astro-icon fails the build on a missing icon, so check first.
+ */
+export function hasIcon(icon: string): boolean {
+  const [prefix = '', name = ''] = icon.split(':');
+  const collection = collections[prefix];
+  return !!collection && !!getIconData(collection, name);
+}

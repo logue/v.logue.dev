@@ -1,13 +1,15 @@
 ---
 import { toString } from '@carbon/icon-helpers';
-import Switcher20 from '@carbon/icons/es/switcher/20.js';
+import Switcher20 from '@carbon/icons/es/switcher/20';
+import { getCollection } from 'astro:content';
 
-/** ナビゲーションの項目 / Navigation items */
-const links = [
-  { label: 'HOME', href: '/' },
-  { label: 'GITHUB', href: 'https://github.com/logue' },
-  { label: 'X_LOG', href: 'https://x.com/logue256' }
-] satisfies { label: string; href: string }[];
+import { byId } from '@/content.config';
+
+// ナビゲーションは src/data/navigation.yaml で管理する / Navigation lives in src/data/navigation.yaml
+const links = byId(await getCollection('navigation')).map(({ data }) => ({
+  label: data.name,
+  href: data.url
+}));
 
 const current = Astro.url.pathname;
 const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slot: 'icon' } });
@@ -16,15 +18,15 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
 <!-- Carbon の UI シェル。サイドナビは使わない。狭い画面ではスイッチャーパネルにリンクを出す。 --- IGNORE -->
 <!-- Carbon UI shell without a side nav. On narrow screens the links move into a switcher panel. --- IGNORE -->
 <cds-header aria-label=".ELF_LOADED">
-  <cds-header-name href="/" prefix="">.ELF_LOADED</cds-header-name>
+  <cds-header-name href="/" prefix="">
+    .ELF_LOADED
+  </cds-header-name>
   <cds-header-nav menu-bar-label=".ELF_LOADED">
-    {
-      links.map(link => (
-        <cds-header-nav-item href={link.href} is-active={link.href === current ? '' : undefined}>
-          {link.label}
-        </cds-header-nav-item>
-      ))
-    }
+    {links.map(link => (
+      <cds-header-nav-item href={link.href} is-active={link.href === current ? '' : undefined}>
+        {link.label}
+      </cds-header-nav-item>
+    ))}
   </cds-header-nav>
   <div class="cds--header__global">
     <cds-header-global-action
@@ -39,13 +41,11 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
   </div>
   <cds-header-panel id="nav-switcher-panel" aria-label="Menu">
     <cds-switcher aria-label="Menu">
-      {
-        links.map(link => (
-          <cds-switcher-item href={link.href} selected={link.href === current ? '' : undefined}>
-            {link.label}
-          </cds-switcher-item>
-        ))
-      }
+      {links.map(link => (
+        <cds-switcher-item href={link.href} selected={link.href === current ? '' : undefined}>
+          {link.label}
+        </cds-switcher-item>
+      ))}
     </cds-switcher>
   </cds-header-panel>
 </cds-header>

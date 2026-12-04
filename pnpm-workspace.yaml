@@ -14,8 +14,8 @@ allowBuilds:
   '@carbon/styles': true
   '@carbon/themes': true
   '@carbon/type': true
-  '@ibm/plex': true
-  '@ibm/plex-mono': true
+  '@ibm/plex': false
+  '@ibm/plex-mono': false
   '@ibm/plex-sans': true
   '@ibm/plex-sans-arabic': false
   '@ibm/plex-sans-devanagari': false
@@ -24,7 +24,7 @@ allowBuilds:
   '@ibm/plex-sans-thai-looped': false
   '@ibm/plex-serif': false
   '@parcel/watcher': true
-  esbuild: set this to true or false
+  esbuild: true
   unrs-resolver: true
   workerd: true
 
@@ -33,19 +33,10 @@ overrides:
   glob: '>=15.0.0'
   # vite plus
   vite@*: 'catalog:'
-  vitest@*: 'catalog:'
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  vitest: 5.1.2
   vite-plus: 1.9.0
   '@vitest/coverage-v8': 5.1.2
-peerDependencyRules:
-  allowAny:
-    - vite
-    - vitest
-  allowedVersions:
-    vite: '*'
-    vitest: '*'
 minimumReleaseAgeExclude:
   - vite-plus
   - '@voidzero-dev/*'
@@ -57,6 +48,8 @@ minimumReleaseAgeExclude:
   - '@oxfmt/*'
   - vitest
   - '@vitest/*'
+  - tsrs
+  - '@tsrs/*'
 
 # If you use rust, comment out bellow:
 # cargo:

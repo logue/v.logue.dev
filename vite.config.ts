@@ -52,6 +52,18 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'e2e/**'],
     root: fileURLToPath(new URL('./', import.meta.url))
   },
+  // Build Options
+  // https://vitejs.dev/config/build-options.html
+  build: {
+    // Build Target
+    // https://vitejs.dev/config/build-options.html#build-target
+    target: 'esnext',
+    // Minify option
+    // https://vitejs.dev/config/build-options.html#build-minify
+    minify: 'oxc'
+    // Rollup Options
+    // https://vitejs.dev/config/build-options.html#build-rollupoptions
+  },
   staged: { '*': 'vp check --fix' },
   fmt: {
     ignorePatterns: IGNORE_PATTERNS,
@@ -98,7 +110,8 @@ export default defineConfig({
         'type',
         'unknown'
       ]
-    }
+    },
+    astro: true
   },
   lint: {
     plugins: [

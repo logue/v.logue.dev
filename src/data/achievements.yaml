@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../schemas/achivement.json
+# ここに書いてあるのは、いわゆる「実績」的なもの。 --- IGNORE
+# What is written here is so-called "accomplishments". --- IGNORE
+# 色々書きたいコンテンツはあるが、全部記載しよう考えるのは無粋である。
+# 扱う情報が増えるほど、伝えたい情報の重みは薄れてゆくからだ。 --- IGNORE
+# There are various contents I want to write about, but it's uncouth to try to list them all.
+# The more information I include, the more diluted the weight of the information I want to convey becomes. --- IGNORE
+- category: CORE INFRASTRUCTURE
+  name: VUE-CODEMIRROR6
+  description: 6.5M+ DL/YEAR
+- category: CULTURAL BRIDGE
+  name: FIRESTORM_OFFICIAL
+  description: JP_STAFF
+- category: EXPERIMENTAL LAB
+  name: PURE JS MIDI, VRM2SL, UNIVERSAL MARKDOWN
+  description: RUST / TAURI

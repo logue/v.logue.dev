@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../schemas/link-collection.json
+- name: HOME
+  url: /
+- name: GITHUB
+  url: https://github.com/logue
+- name: X_LOG
+  url: https://x.com/logue256

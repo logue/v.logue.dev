@@ -1,31 +1,21 @@
 ---
+import { getCollection } from 'astro:content';
+
 import AchievementCard from '@/components/AchievementCard.astro';
 import AvatarCanvas from '@/components/islands/AvatarCanvas.vue';
 import SocialLinks from '@/components/SocialLinks.astro';
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import { byId } from '@/content.config';
+import ShellLayout from '@/layouts/ShellLayout.astro';
 
 // VRM 関連のパラメータ。変えたければここを変えろ。それだけ。
 // VRM-related parameters. Change them here if needed. That's all.
 const vrm = String(import.meta.env.VITE_VROID_AVATAR_ID);
 
-// ここに書いてあるのは、いわゆる「実績」的なもの。 --- IGNORE
-// What is written here is so-called "accomplishments". --- IGNORE
-const accomplishments = [
-  // 色々書きたいコンテンツはあるが、全部記載しよう考えるのは無粋である。
-  // 扱う情報が増えるほど、伝えたい情報の重みは薄れてゆくからだ。 --- IGNORE
-  // There are various contents I want to write about, but it's uncouth to try to list them all.
-  // The more information I include, the more diluted the weight of the information I want to convey becomes. --- IGNORE
-  { id: 'CORE INFRASTRUCTURE', label: 'VUE-CODEMIRROR6', detail: '6.5M+ DL/YEAR' },
-  { id: 'CULTURAL BRIDGE', label: 'FIRESTORM_OFFICIAL', detail: 'JP_STAFF' },
-  {
-    id: 'EXPERIMENTAL LAB',
-    label: 'PURE JS MIDI, VRM2SL, UNIVERSAL MARKDOWN',
-    detail: 'RUST / TAURI'
-  }
-] satisfies { id: string; label: string; detail: string }[];
+// 実績は src/data/achievements.yaml で管理する / Achievements live in src/data/achievements.yaml
+const accomplishments = byId(await getCollection('achievements')).map(entry => entry.data);
 ---
 
-<BaseLayout>
+<ShellLayout>
   <div class="hero cds--col-span-100 text-center">
     <h1 class="glitch-text display">LOGUE.DEV</h1>
     <p class="lead">
@@ -70,13 +60,11 @@ const accomplishments = [
     <!-- Produced by ubiquity. -->
   </section>
 
-  {
-    accomplishments.map(item => (
-      <section class="cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-5">
-        <AchievementCard header={item.id} label={item.label} detail={item.detail} />
-      </section>
-    ))
-  }
+  {accomplishments.map(item => (
+    <section class="cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-5">
+      <AchievementCard {...item} />
+    </section>
+  ))}
   <!-- ここは、いわゆる「実績」を表示するセクション。  --- IGNORE -->
   <!-- This is a section that displays so-called "accomplishments".  --- IGNORE -->
 
@@ -93,7 +81,7 @@ const accomplishments = [
     <!-- しょうがない。これはたどり着けない人のためのヒントだ。--- IGNORE -->
     <!-- It can't be helped. This is a hint for those who can't reach it. --- IGNORE -->
   </p>
-</BaseLayout>
+</ShellLayout>
 
 <style lang="scss">
   .hero {

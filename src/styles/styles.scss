@@ -9,13 +9,27 @@
 @use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/type';
 @use '@carbon/styles/scss/grid';
+@use '@carbon/colors';
 
-// 色は Carbon の Gray 100 テーマのトークン（--cds-*）を使う。自前で持つのはアクセントカラーとフォントだけ。
-// Colors come from Carbon's Gray 100 theme tokens (--cds-*). Only accent colors and fonts are our own.
+// Carbon の Gray 100 を Cool Gray に寄せ、面は暗く、文字とアイコンは明るくする。
+// Shift Carbon Gray 100 toward Cool Gray: dark surfaces, bright text and icons.
 :root {
   @include theme.theme(themes.$g100);
 
   color-scheme: dark;
+
+  --cds-background: #{colors.$cool-gray-100};
+  --cds-layer-01: #{colors.$cool-gray-90};
+  --cds-layer-02: #{colors.$cool-gray-80};
+  --cds-layer-03: #{colors.$cool-gray-70};
+  --cds-text-primary: #{colors.$cool-gray-10};
+  --cds-text-secondary: #{colors.$cool-gray-30};
+  --cds-icon-primary: #{colors.$cool-gray-10};
+  --cds-icon-secondary: #{colors.$cool-gray-30};
+  --cds-background-inverse: #{colors.$cool-gray-90};
+  --cds-text-inverse: #{colors.$cool-gray-10};
+  --cds-icon-inverse: #{colors.$cool-gray-10};
+  --cds-border-subtle: #{colors.$cool-gray-80};
 
   // --- アクセントカラー / Accent colors ---
   --konpeki-deep: #001524;

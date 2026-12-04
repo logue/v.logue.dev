@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "achivement collection",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "type": "string",
+        "description": "Card header, shown in brackets (e.g. CORE INFRASTRUCTURE)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Name of the achievement."
+      },
+      "description": {
+        "type": "string",
+        "description": "Short supporting detail (e.g. 6.5M+ DL/YEAR)."
+      },
+      "url": {
+        "type": "string",
+        "description": "Optional link. When set, the name becomes a link."
+      }
+    },
+    "required": ["category", "name"]
+  }
+}

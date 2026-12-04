@@ -83,7 +83,7 @@ const playback = computed(() =>
   width: 3rem;
   border-radius: 999px;
   border: 1px solid var(--cds-border-subtle);
-  background: color-mix(in srgb, var(--cds-background) 25%, transparent);
+  background: color-mix(in srgb, var(--cds-background) 85%, transparent);
   box-shadow: 0 2px 6px var(--cds-shadow);
   backdrop-filter: blur(6px);
   transition:
@@ -97,7 +97,7 @@ const playback = computed(() =>
   &:focus-within {
     width: min(22rem, calc(100vw - 2rem));
     border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--cds-background) 50%, transparent);
+    background: color-mix(in srgb, var(--cds-background) 95%, transparent);
   }
 }
 

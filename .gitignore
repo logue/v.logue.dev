@@ -60,3 +60,4 @@ worker-configuration.d.ts
 *.seed
 Thumbs.db
 .astro/
+.vitest/

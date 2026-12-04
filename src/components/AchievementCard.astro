@@ -1,17 +1,30 @@
 ---
 interface Props {
-  header: string;
-  label: string;
-  detail: string;
+  /** 見出し（[ ] で囲んで表示） / Header, shown in brackets */
+  category: string;
+  /** 実績名 / Achievement name */
+  name: string;
+  /** 補足 / Supporting detail */
+  description?: string;
+  /** あれば実績名をリンクにする / Turns the name into a link when set */
+  url?: string;
 }
 
-const { header, label, detail } = Astro.props;
+const { category, name, description, url } = Astro.props;
 ---
 
 <article class="achievement-card">
-  <h3 class="achievement-card__title font-lubri">{header}</h3>
-  <div class="achievement-card__label">{label}</div>
-  <div class="achievement-card__detail">{detail}</div>
+  <h3 class="achievement-card__title font-lubri">{category}</h3>
+  <div class="achievement-card__label">
+    {url ? (
+      <a href={url} rel="noopener noreferrer" target="_blank">
+        {name}
+      </a>
+    ) : (
+      name
+    )}
+  </div>
+  {description && <div class="achievement-card__detail">{description}</div>}
 </article>
 
 <style lang="scss">
@@ -41,6 +54,10 @@ const { header, label, detail } = Astro.props;
 
   .achievement-card__label {
     font-weight: 700;
+
+    a {
+      color: var(--cds-link-primary);
+    }
   }
 
   .achievement-card__detail {

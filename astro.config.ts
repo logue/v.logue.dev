@@ -5,6 +5,7 @@ import vue from '@astrojs/vue';
 import { defineConfig } from 'astro/config';
 import { loadEnv, type Plugin } from 'vite-plus';
 
+import icon from 'astro-icon';
 import glsl from 'vite-plugin-glsl';
 import obfuscatorPlugin from 'vite-plugin-javascript-obfuscator';
 
@@ -68,7 +69,8 @@ export default defineConfig({
           isCustomElement: tag => tag.startsWith('cds-')
         }
       }
-    })
+    }),
+    icon()
   ],
   vite: {
     define: {
@@ -88,7 +90,8 @@ export default defineConfig({
       proxy: { '/api': 'http://localhost:8788' }
     },
     build: {
-      target: 'esnext'
+      target: 'esnext',
+      minify: 'oxc'
     }
   }
 });
