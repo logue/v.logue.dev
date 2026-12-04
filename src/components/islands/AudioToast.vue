@@ -1,41 +1,45 @@
 <script setup lang="ts">
+import { useStore } from '@nanostores/vue';
 import { computed } from 'vue';
 
-import { Icon } from '@iconify/vue';
+import { $audioPlaying, pauseAudio, toggleAudio } from '@/stores/audio';
 
-import { useAppStore } from '@/stores/useAppStore';
+/**
+ * アイコンは Astro 側でビルド時に SVG にして渡す（アイコンセットをクライアントに送らないため）。
+ * Icons are rendered to SVG at build time by Astro and passed in, so icon sets never reach the client.
+ */
+const { icons } = defineProps<{
+  icons: { play: string; pause: string; note: string; soundcloud: string };
+}>();
 
-const appStore = useAppStore();
+const isPlaying = useStore($audioPlaying);
 
 /** 再生状態に応じた表示内容 / Display content derived from playback state */
 const playback = computed(() =>
-  appStore.isAudioPlaying
-    ? { title: 'Pause', icon: 'bi:pause-fill', status: 'NOW PLAYING' }
-    : { title: 'Play', icon: 'bi:play-fill', status: 'PAUSED' }
+  isPlaying.value
+    ? { title: 'Pause', icon: icons.pause, status: 'NOW PLAYING' }
+    : { title: 'Play', icon: icons.play, status: 'PAUSED' }
 );
 </script>
 
 <template>
-  <div class="audio-toast-container position-fixed bottom-0 start-0 p-3">
-    <section
-      class="audio-toast d-flex align-items-center overflow-hidden border border-secondary shadow"
-      aria-label="Audio controls"
-    >
+  <div class="audio-toast-container">
+    <section class="audio-toast" aria-label="Audio controls">
       <button
         :aria-label="playback.title"
         :title="playback.title"
-        class="audio-control btn btn-primary inline-flex align-items-center justify-content-center rounded-circle"
+        class="audio-control"
         type="button"
-        @click="appStore.toggleAudio()"
+        @click="toggleAudio()"
       >
-        <Icon :icon="playback.icon" />
+        <span class="icon" v-html="playback.icon"></span>
       </button>
       <div class="audio-toast-content">
-        <div class="audio-toast-header d-flex align-items-center" style="color: var(--arasaka-red)">
-          <Icon icon="bi:music-note-beamed" class="me-2" />
-          <strong class="me-auto">{{ playback.status }}</strong>
+        <div class="audio-toast-header">
+          <span class="icon" v-html="icons.note"></span>
+          <strong>{{ playback.status }}</strong>
         </div>
-        <div class="audio-toast-body overflow-hidden text-truncate">
+        <div class="audio-toast-body">
           speaking anything ya
           <!-- 曲名がハードコーディングされているのは、自分が作曲者だからなのだ。-->
           <!-- The music title is hardcoded because I'm the composer. -->
@@ -44,10 +48,10 @@ const playback = computed(() =>
             href="https://soundcloud.com/logue256/sets/bgm?si=5a4a228532a24e8c8ad96140f3d120b2&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
             target="_blank"
             rel="noopener noreferrer"
-            class="ms-2 soundcloud-link"
-            @click="appStore.pauseAudio()"
+            class="soundcloud-link"
+            @click="pauseAudio()"
           >
-            <Icon icon="simple-icons:soundcloud" class="ms-1" />
+            <span class="icon" v-html="icons.soundcloud"></span>
           </a>
         </div>
       </div>
@@ -59,18 +63,28 @@ const playback = computed(() =>
 
 <style scoped lang="scss">
 .audio-toast-container {
-  z-index: 1010;
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  z-index: 8000;
+  padding: var(--cds-spacing-05, 1rem);
+}
+
+.icon {
+  display: inline-flex;
 }
 
 .audio-toast {
-  z-index: 1011;
-  gap: 0.5rem;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  gap: var(--cds-spacing-03, 0.5rem);
   height: 3rem;
   width: 3rem;
   border-radius: 999px;
-  border: 1px solid rgba(var(--bs-light-rgb), 0.25);
-  background: rgba(var(--bs-dark-rgb), 0.25);
-  box-shadow: 0px 5px 15px 0px rgba(var(--bs-dark-rgb), 0.35);
+  border: 1px solid var(--cds-border-subtle);
+  background: color-mix(in srgb, var(--cds-background) 25%, transparent);
+  box-shadow: 0 2px 6px var(--cds-shadow);
   backdrop-filter: blur(6px);
   transition:
     width 0.24s ease,
@@ -83,16 +97,41 @@ const playback = computed(() =>
   &:focus-within {
     width: min(22rem, calc(100vw - 2rem));
     border-radius: 0.75rem;
-    background: rgba(var(--bs-dark-rgb), 0.5);
+    background: color-mix(in srgb, var(--cds-background) 50%, transparent);
   }
 }
 
 .audio-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  color: var(--cds-text-on-color);
+  background-color: var(--cds-button-primary);
+  cursor: pointer;
   width: 3rem;
   min-width: 3rem;
   height: 3rem;
   flex-shrink: 0;
-  box-shadow: 0px 5px 15px 0px rgba(var(--bs-dark-rgb), 0.35);
+  box-shadow: 0 2px 6px var(--cds-shadow);
+
+  &:hover {
+    background-color: var(--cds-button-primary-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 2px;
+  }
+}
+
+.audio-toast-header {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-03, 0.5rem);
+  color: var(--arasaka-red);
 }
 
 .audio-toast-content {
@@ -112,12 +151,16 @@ const playback = computed(() =>
 }
 
 .audio-toast-body {
-  color: var(--bs-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--cds-text-primary);
   white-space: nowrap;
 }
 
 .soundcloud-link {
-  color: var(--bs-orange);
+  margin-inline-start: var(--cds-spacing-03, 0.5rem);
+  // SoundCloud のブランドカラー（アクセント扱い） / SoundCloud brand color (as an accent)
+  color: #ff5500;
   opacity: 0.8;
   transition: opacity 0.3s ease;
 

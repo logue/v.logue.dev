@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useStore } from '@nanostores/vue';
 import { onMounted, onUnmounted, shallowRef } from 'vue';
 
 import { fetchAsset } from '@/services/assetLoader';
+import { $isReady, initAudio, startAudio } from '@/stores/audio';
 
 /** シャッターが開くアニメーションの長さ (ms)。CSS の transition と揃えること。 / Shutter animation length (ms). Keep in sync with the CSS transition. */
 const OPENING_DURATION = 800;
@@ -10,21 +12,15 @@ const OPENING_DURATION = 800;
  * オーディオファイルのパスだけ受け取る。VRM 関連は VrmCanvas の仕事になった。
  * Only receives the audio file path. VRM stuff is now VrmCanvas's problem.
  */
-const { audio, ready = false } = defineProps<{
+const { audio } = defineProps<{
   /** アセットサーバー上のオーディオファイルパス / Audio file path on the asset server */
   audio: string;
-  /** オーディオと VRM 両方の準備が完了したかどうか / Whether both audio and VRM are ready */
-  ready?: boolean;
 }>();
 
-/**
- * オーディオ fetch 完了 → バッファを親へ。ACCESS 押下 → 消えろと伝える。
- * Audio fetch done → buffer to parent. ACCESS pressed → tell it to disappear.
- */
-const emit = defineEmits<{
-  loaded: [audio: ArrayBuffer];
-  access: [];
-}>();
+/** オーディオと VRM 両方の準備が完了したかどうか / Whether both audio and VRM are ready */
+const ready = useStore($isReady);
+/** カバーを表示しているか。Astro のアイランドには親がいないので自分で消える。 / Whether the cover is shown. Islands have no parent, so it removes itself. */
+const visible = shallowRef(true);
 
 const isLoading = shallowRef(true);
 const isOpening = shallowRef(false);
@@ -34,13 +30,13 @@ onMounted(async () => {
   // オーディオだけ取りに行く。VRM は向こうが勝手に取ってくる。
   // Only fetching audio. VRM fetches itself over there.
   try {
-    emit('loaded', await fetchAsset(audio));
+    void initAudio(await fetchAsset(audio));
     isLoading.value = false;
   } catch (e) {
     // 404 など失敗したら静かに消える。叫んでも誰も聞いてない。
     // On failure (e.g. 404), vanish quietly. Nobody's listening anyway.
     console.warn('[PageCover] Audio fetch failed, dismissing cover:', e);
-    emit('access');
+    visible.value = false;
   }
 });
 
@@ -52,37 +48,38 @@ onUnmounted(() => clearTimeout(openingTimer));
  */
 const handleAccess = () => {
   if (isOpening.value) return;
+  // ユーザー操作のコンテキストで start() する。iOS の AudioContext 解放もここで行われる。
+  // Call start() within user gesture context. This is also where iOS AudioContext gets unlocked.
+  startAudio();
   isOpening.value = true;
   // アニメーションが終わったらカバーを消す。これもユーザーには見えてないところで静かに行われる。
   // After the animation ends, remove the cover. This also happens quietly, out of sight of the user.
-  openingTimer = setTimeout(() => emit('access'), OPENING_DURATION);
+  openingTimer = setTimeout(() => (visible.value = false), OPENING_DURATION);
 };
 </script>
 
 <template>
-  <aside
-    :class="{ 'is-opening': isOpening }"
-    class="page-cover position-fixed d-flex align-items-center justify-content-center inset-0 w-100 h-100"
-  >
-    <div class="shutter-panel position-absolute z-1">
-      <div class="upper-triangle position-absolute bg-dark w-100 h-100">
-        <div class="grid-background position-absolute inset-0"></div>
+  <aside v-if="visible" :class="{ 'is-opening': isOpening }" class="page-cover">
+    <div class="shutter-panel">
+      <div class="upper-triangle">
+        <div class="grid-background"></div>
       </div>
-      <div class="lower-triangle position-absolute bg-dark w-100 h-100">
-        <div class="grid-background position-absolute inset-0"></div>
+      <div class="lower-triangle">
+        <div class="grid-background"></div>
       </div>
       <!-- アニメーションは、左右に裂ける感じで。 -->
     </div>
 
-    <div class="container position-relative text-center">
+    <div class="cover-content">
       <!-- 読み込み中の描写 -->
       <!-- Loading depiction -->
-      <div v-if="isLoading || !ready" class="display-6 blink glitch">SYSTEM_SYNCHRONIZING...</div>
+      <div v-if="isLoading || !ready" class="cover-heading blink glitch">
+        SYSTEM_SYNCHRONIZING...
+      </div>
 
       <div v-else class="action-zone">
-        <div class="display-6 mb-4 philosophy">
+        <div class="cover-heading philosophy">
           <p
-            class="mb-3"
             lang="ja"
             data-text="何でもできるということは、 自由度が高い という事ではなく、¥nどうとでもなってしまう ということである。"
           >
@@ -94,7 +91,6 @@ const handleAccess = () => {
             ということである。
           </p>
           <p
-            class="mb-0"
             lang="en"
             data-text="Having everything at your disposal isn't freedom. It is the inevitability of becoming just... anything."
           >
@@ -113,29 +109,32 @@ const handleAccess = () => {
         <!-- どうせ見えないから、アニメーション中もシステムが起動している感を出すために、背景にグリッドを重ねる。 -->
         <!-- The user grants ACCESS here. -->
         <!-- Since it's invisible anyway, layering a grid in the background to give a sense of the system being active even during the animation. -->
-        <button
-          class="access-button btn btn-outline-danger btn-lg"
-          type="button"
-          @click="handleAccess"
-        >
-          [ ACCESS ]
-        </button>
+        <button class="access-button" type="button" @click="handleAccess">[ ACCESS ]</button>
       </div>
     </div>
   </aside>
 </template>
 
 <style scoped lang="scss">
+@use '@carbon/styles/scss/type';
+
 $glitch-interval: 1.5s;
 
 .page-cover {
-  z-index: 1031;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // UI シェル（z-index 8000）よりも前に出る。 / Above the UI shell (z-index 8000).
+  z-index: 9000;
   // 誰よりも前に立ちたいという、浅ましい自己主張。
   // A shallow self-assertion of wanting to stand in front of everyone.
 
   // シャッターパネル。z-index 1 = コンテンツ(2)の下、ページ背景の上。
   // Shutter panel. z-index 1 = below content (2), above page background.
   .shutter-panel {
+    position: absolute;
     inset: 0;
     z-index: 1;
     pointer-events: none; // アニメーション中に後ろをクリックできるように / Keep interaction through during animation
@@ -145,7 +144,9 @@ $glitch-interval: 1.5s;
   // Preparing for the curtains to tear diagonally. Clipped to triangles via clip-path.
   .upper-triangle,
   .lower-triangle {
+    position: absolute;
     inset: 0;
+    background-color: var(--cds-background);
     transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1);
   }
 
@@ -164,11 +165,13 @@ $glitch-interval: 1.5s;
   // グリッド背景。position/inset は Bootstrap utility (position-absolute inset-0) が担う。
   // Grid background. position/inset handled by Bootstrap utilities on the element.
   .grid-background {
+    position: absolute;
+    inset: 0;
     background-image:
       linear-gradient(rgba(var(--grid-green-rgb), 0.25) 1px, transparent 1px),
       linear-gradient(90deg, rgba(var(--grid-green-rgb), 0.25) 1px, transparent 1px);
     background-size: 3rem 3rem;
-    background-color: var(--bs-dark);
+    background-color: var(--cds-background);
     // fixed にすることで、シャッターが動いてもグリッドは「背景」に固定される。
     // By setting it to fixed, the grid stays "background" even as the shutters animate.
     background-attachment: fixed;
@@ -179,15 +182,25 @@ $glitch-interval: 1.5s;
     animation: slide 1s linear infinite;
   }
 
-  .container {
+  .cover-content {
+    position: relative;
     z-index: 2;
+    text-align: center;
+    padding-inline: var(--cds-spacing-05, 1rem);
     font-family: 'Courier New', Courier, monospace;
     transition: opacity 0.4s ease;
   }
 
+  .cover-heading {
+    @include type.type-style('fluid-heading-05', true);
+    font-family: inherit;
+  }
+
   .philosophy {
+    margin-block-end: var(--cds-spacing-07, 2rem);
+
     font-family: var(--font-lubri), sans-serif;
-    color: var(--bs-gray-500);
+    color: var(--cds-text-secondary);
     text-transform: none;
     opacity: 0.9;
 
@@ -197,7 +210,11 @@ $glitch-interval: 1.5s;
     // Use lang attributes for semantic web accessibility. --- IGNORE ---
 
     p {
-      color: var(--bs-gray-500);
+      color: var(--cds-text-secondary);
+
+      & + p {
+        margin-block-start: var(--cds-spacing-05, 1rem);
+      }
 
       &[lang='ja'] {
         &::before {
@@ -216,7 +233,8 @@ $glitch-interval: 1.5s;
         }
       }
       em {
-        color: var(--bs-white);
+        color: var(--cds-text-primary);
+        font-style: normal;
       }
     }
   }
@@ -239,14 +257,29 @@ $glitch-interval: 1.5s;
   }
 
   .blink {
-    color: var(--bs-yellow);
+    color: var(--cds-support-warning);
     animation: blink-animation 1s steps(2, start) infinite;
     // そういえば、昔<blink>タグってあったよね。 --- IGNORE ---
     // By the way, there used to be a <blink> tag, didn't there? --- IGNORE ---
   }
 
+  // Carbon のボタン寸法（lg: 3rem）に合わせた、アクセントカラーのアウトラインボタン。
+  // Accent-colored outline button sized like Carbon's lg button (3rem).
   .access-button {
+    @include type.type-style('body-compact-02');
+    min-block-size: 3rem;
+    padding-inline: var(--cds-spacing-07, 2rem);
+    border: 1px solid var(--arasaka-red);
+    color: var(--arasaka-red);
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
     transition: all 0.2s;
+
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: 2px;
+    }
 
     &:hover {
       background-color: rgba(var(--arasaka-red-rgb), 0.2);
@@ -265,7 +298,7 @@ $glitch-interval: 1.5s;
       transform: translate(100%, 100%);
     }
 
-    .container {
+    .cover-content {
       opacity: 0;
     }
   }

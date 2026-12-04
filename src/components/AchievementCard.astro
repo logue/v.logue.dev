@@ -1,0 +1,50 @@
+---
+interface Props {
+  header: string;
+  label: string;
+  detail: string;
+}
+
+const { header, label, detail } = Astro.props;
+---
+
+<article class="achievement-card">
+  <h3 class="achievement-card__title font-lubri">{header}</h3>
+  <div class="achievement-card__label">{label}</div>
+  <div class="achievement-card__detail">{detail}</div>
+</article>
+
+<style lang="scss">
+  @use '@carbon/styles/scss/type';
+
+  .achievement-card {
+    // 左だけアクセントカラーの罫線。背景は透かして下の演出を見せる。
+    // Accent-colored left rule only; the background stays clear to show the effects beneath.
+    height: 100%;
+    padding: var(--cds-spacing-05, 1rem);
+    border-inline-start: 0.25rem solid var(--hud-cyan);
+  }
+
+  .achievement-card__title {
+    @include type.type-style('heading-03');
+    font-family: var(--font-lubri), sans-serif;
+    color: var(--cds-text-secondary);
+    margin-block-end: var(--cds-spacing-03, 0.5rem);
+
+    &::before {
+      content: '[';
+    }
+    &::after {
+      content: ']';
+    }
+  }
+
+  .achievement-card__label {
+    font-weight: 700;
+  }
+
+  .achievement-card__detail {
+    @include type.type-style('label-01');
+    color: var(--cds-text-secondary);
+  }
+</style>

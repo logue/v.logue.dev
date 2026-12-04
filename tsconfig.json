@@ -1,8 +1,14 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.node.json" },
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.worker.json" }
-  ]
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*", "astro.config.ts", "vite.config.ts"],
+  "exclude": ["dist", "functions"],
+  "compilerOptions": {
+    // Extra safety for array and object lookups, but may have false positives.
+    "noUncheckedIndexedAccess": true,
+    "jsx": "preserve",
+    // Path mapping for cleaner imports.
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
 }

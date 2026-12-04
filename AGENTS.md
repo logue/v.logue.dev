@@ -1,22 +1,24 @@
 # AGENTS.md
 
-This is a Vue 3 + TypeScript starter project using Vite+. Repository configuration is the source of truth; this file summarizes the project-specific conventions and workflows.
+This is an Astro (static output) site with Vue 3 islands and Carbon Web Components, using Vite+ for lint/format/test. Repository configuration is the source of truth; this file summarizes the project-specific conventions and workflows.
 
 ## Setup & Overview
 
-- **Framework**: Vue 3 (Vapor mode SFCs), Vue Router 5, Pinia (setup stores)
-- **Toolchain**: Vite+ (`vp`), including Vite, Rolldown, Vitest, Oxlint, Oxfmt, and Vite Task
-- **Type checking**: `vize` (`vize check`); type-aware linting via `vize lint --type-aware`
+- **Framework**: Astro (`output: 'static'`, config in `astro.config.ts`) + `@astrojs/vue` islands
+- **UI**: `@carbon/web-components` (UI shell only for the frame; no side nav) + `@carbon/styles` (Gray 100 theme, grid, type)
+- **State**: nanostores (`src/stores`), shared across islands. Pinia and Vue Router are not used.
+- **Toolchain**: Astro CLI for dev/build; Vite+ (`vp`) for Oxlint, Oxfmt, Vitest, and staged hooks
+- **Type checking**: `vize` (`vize check`) for `.vue`/`.ts`; `.astro` files are not type-checked until TypeScript 7.1 (`@astrojs/ts-content-mapper`). `astro check` does not support TypeScript 7.
 - **Package manager**: pnpm, selected by the `packageManager` field in `package.json`
 
 Check `package.json` for exact tool versions. Vite+ documentation is available in `node_modules/vite-plus/docs` or at <https://viteplus.dev/guide/>.
 
-**Last updated**: 2026-11-14
+**Last updated**: 2026-12-04
 
 ### TypeScript
 
-- `typescript` is TypeScript 7 (native). `vue-tsc` is not used; type checking runs through `vize` (`pnpm type-check`), and `vite-plugin-checker` uses the installed `typescript` package during `vp dev`.
-- Do not downgrade `typescript` or reintroduce `vue-tsc` without confirming `vize` and `vite-plugin-checker` still work.
+- `typescript` is TypeScript 7 (native). `vue-tsc` is not used; type checking runs through `vize` (`pnpm type-check`).
+- Do not downgrade `typescript` or reintroduce `vue-tsc` without confirming `vize` still works.
 
 ## Vite+ commands
 
@@ -24,9 +26,10 @@ Use `vp <command>` for Vite+ built-in commands. Use `vp run <name>` for a `packa
 
 ```bash
 vp install       # Install dependencies using the package manager configured in package.json
-vp dev           # Start the development server
+pnpm dev         # Start the Astro dev server (/api is proxied to localhost:8788)
+pnpm dev:functions # Serve Pages Functions on :8788 with wrangler (needs a prior build)
 vp check         # Run the configured checks
-pnpm build       # Run type-check and production build (project script)
+pnpm build       # Run type-check and production build (astro build)
 pnpm lint        # Run vize lint, Oxlint, and Oxfmt (project script)
 vp test run      # Run unit tests once (project script: pnpm test:run)
 pnpm test:e2e    # Run Playwright end-to-end tests
@@ -46,12 +49,13 @@ Use `vp toolchain` to inspect tool versions and relationships, or `vp toolchain 
 
 ## Source conventions
 
-- Use `<script lang="ts" setup vapor>` for new or modified Vue SFCs. Do not weaken TypeScript strictness.
-- Entry points are `src/main.ts` and `src/App.vue`.
-- Put pages in `src/views`, reusable components in `src/components`, router configuration in `src/router.ts`, stores in `src/stores`, and shared types in `src/types`.
+- Vue islands use `<script setup lang="ts">` (Vapor mode is not used with `@astrojs/vue`). Do not weaken TypeScript strictness.
+- Pages are `src/pages/*.astro`; the shared frame is `src/layouts/BaseLayout.astro`. Static parts are `.astro` components in `src/components`; client-side Vue islands live in `src/components/islands`. Stores go in `src/stores`, shared types in `src/types`.
+- Colors: use Carbon tokens (`--cds-*`) for everything except the accent colors and fonts defined in `src/styles/global.scss`.
+- Import Carbon web components per element (e.g. `@carbon/web-components/es/components/ui-shell/header.js`), not the whole package.
+- Render icons at build time with `src/services/icons.ts` (Iconify) or `@carbon/icon-helpers`; do not ship icon sets to the client.
 - Use the `@/` alias for internal modules instead of `../` imports. Unit tests under `src/**/__tests__/` are the exception and may import the component under test from the parent directory.
-- Use multi-word component and file names (for example, `HomeView.vue`, `TheWelcome.vue`). Follow this convention even when it is not enforced by linting.
-- Use Pinia setup stores. For persistence, use `pinia-plugin-persistedstate` instead of accessing `localStorage` or `sessionStorage` directly.
+- Use multi-word component and file names (for example, `AreaHeader.astro`, `PageCover.vue`). Follow this convention even when it is not enforced by linting.
 - Use the `VITE_APP_*` prefix for client-exposed environment variables (see `.env.example`), and do not commit `.env` files.
 
 ## Source of truth
@@ -59,7 +63,8 @@ Use `vp toolchain` to inspect tool versions and relationships, or `vp toolchain 
 Do not duplicate detailed configuration here. Check and update the relevant source files instead:
 
 - Vite+ scripts and dependency versions: `package.json`
-- Lint rules, formatting, import sorting, Vite aliases (`@` → `src`, `~` → `node_modules`), build configuration, and Vite tasks: `vite.config.ts`
+- Lint rules, formatting, import sorting, and Vite tasks: `vite.config.ts`
+- Astro integrations, build configuration, and aliases (`@` → `src`, `~` → `node_modules`): `astro.config.ts`
 - TypeScript: `tsconfig*.json`
 - Vitest: the `test` block in `vite.config.ts` (there is no separate `vitest.config.ts`)
 - Playwright: `playwright.config.ts`
@@ -75,6 +80,7 @@ If this file conflicts with executable configuration, follow the configuration a
 - Vite: <https://vite.dev/llms.txt>
 - Vitest: <https://vitest.dev/llms.txt>
 - Vue: <https://vuejs.org/llms-full.txt>
+- Astro: <https://docs.astro.build/llms.txt>
 - Oxc (Oxlint / Oxfmt): <https://oxc.rs/llms.txt>
 
 ## Repository hygiene

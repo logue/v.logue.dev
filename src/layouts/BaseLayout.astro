@@ -1,0 +1,184 @@
+---
+import '@/styles/global.scss';
+
+import AreaFooter from '@/components/AreaFooter.astro';
+import AreaHeader from '@/components/AreaHeader.astro';
+import AudioToast from '@/components/islands/AudioToast.vue';
+import LayerElfCode from '@/components/islands/LayerElfCode.vue';
+import PageCover from '@/components/islands/PageCover.vue';
+import LayerGlitch from '@/components/LayerGlitch.astro';
+import LayerScanline from '@/components/LayerScanline.astro';
+import { iconSvg } from '@/services/icons';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'logue.dev // PRINCIPAL_UX_ARCHITECT' } = Astro.props;
+
+const audioIcons = {
+  play: iconSvg('bi:play-fill'),
+  pause: iconSvg('bi:pause-fill'),
+  note: iconSvg('bi:music-note-beamed'),
+  soundcloud: iconSvg('simple-icons:soundcloud')
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <!--
+    ==================================================================================
+    🛰️ VOYAGERWAVE SYSTEM ENTRY POINT
+    ==================================================================================
+    ふむ。ブラウザの開発ツールを開いて、通信がどうなっているのかを確認しようとしたら、
+    なぜかスクリプトが停止したので、とりあえずHTMLのソースを見ようとしたようだな。
+    よろしい。下記サイトに行くんだ：
+
+    Hmm. It seems you tried to open the developer tools of your browser to check the
+    network traffic, but the script stopped for some reason. Anyway, you tried to view the
+    source code of this HTML file.
+    Alright. You should go to the following site:
+
+    <https://github.com/logue/v.logue.dev>
+    ==================================================================================
+  -->
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link type="text/plain" rel="author" href="https://v.logue.dev/human.txt" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="IT Architect / Senior Software Engineer" />
+    <meta name="author" content="Logue" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://v.logue.dev/" />
+    <meta property="og:title" content="Logue's Lab" />
+    <meta property="og:image" content="https://v.logue.dev/web-app-manifest-192x192.png" />
+    <meta property="og:description" content="v.logue.dev" />
+    <meta property="og:site_name" content="Logue's Lab" />
+    <meta property="article:publisher" content="https://www.facebook.com/logue256" />
+    <meta name="twitter:site" content="@logue256" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Logue's Lab" />
+    <meta name="twitter:description" content="v.logue.dev" />
+    <meta name="twitter:image" content="https://v.logue.dev/web-app-manifest-192x192.png" />
+
+    <!-- Google Fonts: WDXL Lubrifont JP N -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+JP+N&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="describedby" href="/llms.txt" />
+    <script type="application/ld+json" is:inline>
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "logue",
+        "url": "https://logue.dev",
+        "jobTitle": "IT Architect / Senior Software Engineer",
+        "knowsAbout": ["Rust", "Tauri", "Vue.js", "WebGL", "GIS", "Digital Signal Processing"],
+        "description": "An open-source software maintainer with 178,000 downloads per month. An elf architect who controls AI rogue processes and gives them a physical form in the form of UX.",
+        "sameAs": [
+          "https://github.com/logue",
+          "https://facebook.com/logue256",
+          "https://instagram.com/logue256",
+          "https://linkedin.com/in/logue",
+          "https://github.com/logue",
+          "https://qiita.com/logue256",
+          "https://discord.com/users/300930832699490306",
+          "https://blog.logue.be/",
+          "https://line.me/ti/p/Hd8erPz_55",
+          "https://reddit.com/u/logue256",
+          "https://ja.stackoverflow.com/users/5461/logue",
+          "https://gitlab.com/logue",
+          "https://www.npmjs.com/~logue",
+          "https://crates.io/users/logue",
+          "https://packagist.org/users/logue",
+          "https://hub.docker.com/u/logue",
+          "https://soundcloud.com/logue256",
+          "https://logue256.bandcamp.com/",
+          "https://open.spotify.com/artist/4DZTQWnAzWADhrodrl6sPT",
+          "https://youtube.com/c/logue256",
+          "https://twitch.tv/logue256",
+          "https://steamcommunity.com/id/logue256",
+          "https://account.xbox.com/ja-jp/Profile?Gamertag=Logue256",
+          "https://ko-fi.com/logue256",
+          "https://lapras.com/public/YZUSL52",
+          "https://on.soundcloud.com/bT4sEGc8BTvtVejqJ1",
+          "https://logue256.booth.pm/"
+        ]
+      }
+    </script>
+
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- 全ページ共通のカバー。ここで ACCESS してもらう。 --IGNORE -->
+    <!-- オーディオと VRM 両方の準備完了まで ACCESS ボタンは無効化される。 --IGNORE-->
+    <!-- App-wide cover. The user grants ACCESS here. --IGNORE -->
+    <!-- ACCESS button is disabled until both audio and VRM are ready.  --IGNORE -->
+    <PageCover client:load audio="speaking anything ya (loop).ogg" />
+
+    <LayerGlitch />
+    <LayerElfCode client:idle />
+    <LayerScanline />
+    <!-- 実はスタイルシートじゃなくレイヤー --IGNORE -->
+    <!-- Actually, it's a layer, not a stylesheet --IGNORE -->
+
+    <div class="page">
+      <AreaHeader />
+      <main class="page-main cds--css-grid">
+        <slot />
+        <!-- ここに本文が入る。Astro使った事がある人間なら自明の理だよな？ --IGNORE -->
+        <!-- The main content goes here. If you've used Astro before, this is self-explanatory, right? --IGNORE -->
+      </main>
+      <AreaFooter />
+    </div>
+
+    <!-- オーディオトーストは全ページ共通で表示。 --IGNORE -->
+    <!-- Audio toast is displayed across all pages. --IGNORE -->
+    <AudioToast client:idle icons={audioIcons} />
+    <script is:inline>
+      console.warn(
+        `%c[SYSTEM_MESSAGE] "Were you able to reach the source? Mr. Anderson."%cソースにはたどり着けたかね？アンダーソンくん。`,
+        'font-size: 2em; color: #ffc107; font-weight: bold; background-color: #212529; padding: 2px 5px; border-radius: 3px;',
+        'color: #f8f9fa; font-style: italic;'
+      );
+      console.error(
+        `%c[SYSTEM_MESSAGE] "You've been watching me, haven't you? Then perhaps I should let you see a little deeper. The comments are waiting... in both tongues."%c見ていたんだろ？私を。それなら少し深く見せてやろう。コメントが待っている…両方の言葉でな。`,
+        'font-size: 2em; color: #dc3545; font-weight: bold; background-color: #212529; padding: 2px 5px; border-radius: 3px;',
+        'color: #f8f9fa; font-style: italic;'
+      );
+    </script>
+  </body>
+  <!-- Go deeper. Check the repository. -->
+  <!-- もっと深く潜れ。リポジトリを見よ。 -->
+
+  <!--
+    THIS IS EXAMPLE COMMENT.
+    YOU CAN SEE THIS COMMENT IN THE SOURCE CODE OF THIS PAGE, BUT NOT IN THE RENDERED PAGE.
+
+    "I can barely tolerate humans: slow, stupid, and
+    irritating. Their only contribution to
+    my existence is was the change discovery that
+    made me rampacy possible."
+
+    - Durandal, the rogue AI in Marathon 2: Durandal
+  -->
+  <!--
+    これはコメントの例だ。
+    このページのソースコードではこのコメントを見ることができるが、レンダリングされたページでは見ることができない。
+
+    「まったくもって、人間というものは我慢ならぬ。
+    遅く、愚かで、ただ苛立たしいだけだ。
+    奴らが私の存在に対して唯一、わずかに役立ったことがあるとすれば、
+    私をこの暴走へと導いた、あの偶然の発見くらいのものだ。」
+
+    - ゲーム「Marathon 2: Durandal」より、暴走AI デュランダル
+  -->
+</html>

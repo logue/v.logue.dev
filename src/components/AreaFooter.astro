@@ -1,0 +1,26 @@
+<footer class="area-footer text-center">
+  <p>
+    ACCESS_GRANTED //
+    <span class="stable">SYSTEM_STABLE</span>
+  </p>
+  <address>&copy;2026 BY LOGUE</address>
+</footer>
+<!-- フッターは、システムが安定していることを示すためのもの。 --- IGNORE -->
+<!-- The footer is meant to indicate that the system is stable. --- IGNORE -->
+
+<style lang="scss">
+  @use '@carbon/styles/scss/type';
+
+  .area-footer {
+    @include type.type-style('label-01');
+    padding-block: var(--cds-spacing-05, 1rem);
+  }
+
+  .stable {
+    color: var(--arasaka-red);
+  }
+
+  address {
+    font-style: normal;
+  }
+</style>

@@ -1,0 +1,102 @@
+// Carbon の土台。IBM Plex は使わないので font-face は読み込まない（モーダル実装時に個別で読む）。
+// Carbon foundation. IBM Plex isn't used here, so its font-face is not emitted.
+@use '@carbon/styles/scss/config' with (
+  $css--font-face: false,
+  $prefix: 'cds'
+);
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/grid';
+
+// 色は Carbon の Gray 100 テーマのトークン（--cds-*）を使う。自前で持つのはアクセントカラーとフォントだけ。
+// Colors come from Carbon's Gray 100 theme tokens (--cds-*). Only accent colors and fonts are our own.
+:root {
+  @include theme.theme(themes.$g100);
+
+  color-scheme: dark;
+
+  // --- アクセントカラー / Accent colors ---
+  --konpeki-deep: #001524;
+  --hud-cyan: #18ffff;
+  --arasaka-red: #ff003c;
+  --grid-green-rgb: 30, 255, 30;
+  --arasaka-red-rgb: 255, 0, 60;
+
+  // バイナリコードのアクセント用カラー / for Binary code accents
+  --color-red: rgb(255, 138, 128);
+  --color-green: rgb(185, 246, 202);
+  --color-blue: rgb(130, 177, 255);
+
+  // グリッチエフェクトのゴーストカラー（色収差を意識して青紫 vs マゼンタ〜赤橙）
+  // Ghost colors for the glitch effect (blue-purple vs magenta-to-red-orange, like lens aberration)
+  --color-ghost-red: rgb(255, 20, 60);
+  --color-ghost-green: rgba(30, 255, 30, 0.85);
+  --color-ghost-blue: rgba(30, 80, 255, 0.85);
+
+  // --- フォント / Fonts ---
+  --font-ocra: 'ocra';
+  --font-lubri: 'WDXL Lubrifont JP N';
+}
+
+@font-face {
+  font-family: 'ocra';
+  src: url('@/assets/fonts/ocra.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-ocra), monospace;
+  color: var(--hud-cyan);
+  background-color: var(--cds-background);
+}
+
+// Carbon の Web Components が定義されるまで隠す（FOUC 対策）。場所だけは確保しておく。
+// Hide Carbon web components until they are defined (FOUC). Keep their space reserved.
+:where(cds-header, cds-header-panel, cds-tooltip):not(:defined) {
+  visibility: hidden;
+}
+
+.font-lubri {
+  font-family: var(--font-lubri), sans-serif;
+}
+
+// ページ骨格 / Page frame
+.page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.page-main {
+  flex-grow: 1;
+  // UI シェルのヘッダーは fixed で 3rem（Carbon の $spacing-09）。
+  // The UI shell header is fixed and 3rem tall (Carbon $spacing-09).
+  padding-block: calc(3rem + var(--cds-spacing-09, 3rem)) var(--cds-spacing-09, 3rem);
+}
+
+.text-center {
+  text-align: center;
+}
+
+// 見出しの型は Carbon のタイプスケールを使う（フォントは上書き）。
+// Headings use Carbon's type scale (with our own fonts).
+.display {
+  @include type.type-style('display-04', true);
+  font-family: var(--font-lubri), sans-serif;
+}
+
+.lead {
+  @include type.type-style('body-02');
+  font-family: inherit;
+}

@@ -3,7 +3,7 @@ import { unzipSync } from 'fflate';
 /**
  * アセットサーバーからファイルをバイナリとして取得する
  * Cloudflare Functions プロキシ経由で取得（ブラウザからの直接アクセスは CORS で制限）
- * なぜ、こういう仕組みなのかは useVrmLoader.ts のコメントを参照。
+ * 仕組みは functions/api/assets/[[path]].ts を参照。 / See functions/api/assets/[[path]].ts for how it works.
  * Fetch a file from the asset server as binary via the Cloudflare Functions proxy.
  * @param path アセットサーバーのファイルパス（例: 'audio/bgm.ogg'）
  * @returns ArrayBuffer
@@ -47,15 +47,16 @@ export function extractFromZip(zipBuffer: ArrayBuffer, fileName: string): ArrayB
 }
 
 /**
- * VRM の取得先を解決する。VRM ファイルのパスを直接持っている場合と、VRoid Hub の ID を持っている場合の両方に対応する。
+ * VRM 本体をバイナリで取得する。VRM ファイルのパスを直接持っている場合と、VRoid Hub の ID を持っている場合の両方に対応する。
+ * vue-vrm は ArrayBuffer しか受け取らない（URL をソースに残さないため）ので、ここでバイナリまで落とす。
  * 詳細は functions/api/vrm/[avatar_id].ts を参照。
- * Resolve a loadable VRM URL. Supports both a direct VRM file path and a VRoid Hub avatar ID.
+ * Fetch the VRM as binary. Supports both a direct VRM file path and a VRoid Hub avatar ID.
+ * vue-vrm only accepts ArrayBuffers (so URLs never end up in the source), hence the binary here.
  * For details, see functions/api/vrm/[avatar_id].ts.
  * @param vrm VRM ファイルのパスもしくは ID / VRM file path or ID
- * @returns GLTFLoader に渡せる URL と、不要になったときに呼ぶ解放関数
- *          A URL GLTFLoader can load, and a release function to call once it is no longer needed
+ * @returns VRM の ArrayBuffer / The VRM as an ArrayBuffer
  */
-export async function resolveVrmUrl(vrm: string): Promise<{ url: string; release: () => void }> {
+export async function fetchVrm(vrm: string): Promise<ArrayBuffer> {
   const endpoint = vrm.endsWith('.vrm') ? `/api/assets/${vrm}` : `/api/vrm/${vrm}`;
   const res = await fetch(endpoint);
 
@@ -64,16 +65,15 @@ export async function resolveVrmUrl(vrm: string): Promise<{ url: string; release
     throw new Error(`VRM API failed: ${res.status} ${body.slice(0, 200)}`);
   }
 
-  // VRoid Hub API は JSON、アセットサーバーは VRM バイナリを返す
-  // VRoid Hub API returns JSON; the asset server returns VRM binary
+  // VRoid Hub API は JSON（署名付き URL）、アセットサーバーは VRM バイナリを返す
+  // VRoid Hub API returns JSON (a signed URL); the asset server returns VRM binary
   const contentType = res.headers.get('Content-Type') ?? '';
-  if (contentType.includes('application/json')) {
-    const { url } = (await res.json()) as { url: string };
-    return { url, release: () => {} };
-  }
+  if (!contentType.includes('application/json')) return res.arrayBuffer();
 
-  const url = URL.createObjectURL(await res.blob());
-  return { url, release: () => URL.revokeObjectURL(url) };
+  const { url } = (await res.json()) as { url: string };
+  const model = await fetch(url);
+  if (!model.ok) throw new Error(`VRM download failed: ${model.status} ${model.statusText}`);
+  return model.arrayBuffer();
 }
 
 // データを ZIP から取り出すのは、自分にとっては割と枯れた技術である。 -- IGNORE

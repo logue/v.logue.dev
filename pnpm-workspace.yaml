@@ -6,21 +6,39 @@ lockfile:
 minimumReleaseAge: 0
 
 allowBuilds:
+  '@carbon/colors': true
+  '@carbon/feature-flags': true
+  '@carbon/grid': true
+  '@carbon/layout': true
+  '@carbon/motion': false
+  '@carbon/styles': true
+  '@carbon/themes': true
+  '@carbon/type': true
+  '@ibm/plex': true
+  '@ibm/plex-mono': true
+  '@ibm/plex-sans': true
+  '@ibm/plex-sans-arabic': false
+  '@ibm/plex-sans-devanagari': false
+  '@ibm/plex-sans-hebrew': false
+  '@ibm/plex-sans-thai': false
+  '@ibm/plex-sans-thai-looped': false
+  '@ibm/plex-serif': false
   '@parcel/watcher': true
-  esbuild: true
+  esbuild: set this to true or false
   unrs-resolver: true
   workerd: true
+
 overrides:
-  glob: '>=14.0.6'
-  minimatch: '>=11.0.8'
+  minimatch: '>=11.0.10'
+  glob: '>=15.0.0'
   # vite plus
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
-  vitest: 5.1.0
-  vite-plus: 1.6.0
-  '@vitest/coverage-v8': 5.1.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vitest: 5.1.2
+  vite-plus: 1.9.0
+  '@vitest/coverage-v8': 5.1.2
 peerDependencyRules:
   allowAny:
     - vite
@@ -45,5 +63,13 @@ minimumReleaseAgeExclude:
 #  enabled: true
 
 permissions:
+  '@carbon/icon-helpers':
+    build: true
+  '@carbon/icons':
+    build: true
+  '@carbon/utilities':
+    build: true
+  '@carbon/web-components':
+    build: true
   taze:
     skills: true

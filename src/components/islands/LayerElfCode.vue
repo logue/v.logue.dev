@@ -54,7 +54,7 @@ const highlightMap: TextHighlightMap = {
   },
   pointers: {
     pattern: /\b40\b|@/g,
-    color: 'var(--bs-gray-300)'
+    color: 'var(--cds-text-secondary)'
   }
 };
 
@@ -86,14 +86,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <aside class="position-fixed top-0 left-0 w-100 z-n1">
-    <pre
-      v-if="supportsCustomHighlight"
-      ref="pre"
-      :style="parallaxStyle"
-      class="m-3 overflow-hidden"
-      >{{ elfDump }}</pre>
-    <pre v-else :style="parallaxStyle" class="m-3 overflow-hidden">
+  <aside class="layer-elf-code">
+    <pre v-if="supportsCustomHighlight" ref="pre" :style="parallaxStyle">{{ elfDump }}</pre>
+    <pre v-else :style="parallaxStyle">
       <template
         v-for="(line, lineIndex) in fallbackLines"
         :key="`fallback-line-${lineIndex}`"
@@ -110,9 +105,15 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 aside {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 0;
   // gray-500 (#adb5bd) は hard-light で背景を明るくするのに絶妙な輝度である。 --- IGNORE ---
   // gray-500 (#adb5bd) has a perfect brightness for hard-light to brighten the background. --- IGNORE ---
-  color: var(--bs-gray-500);
+  // Carbon では Gray 100 テーマの $text-secondary（#c6c6c6）が近い。 --- IGNORE ---
+  // In Carbon, $text-secondary of the Gray 100 theme (#c6c6c6) is the closest. --- IGNORE ---
+  color: var(--cds-text-secondary);
 
   // ブレンドモードを hard-light にすることで、背景に応じて文字が明るくなったり暗くなったりするようにしてみた。 --- IGNORE ---
   // With the hard-light blend mode, the text will become brighter or darker depending on the background. --- IGNORE ---
@@ -125,6 +126,8 @@ aside {
   pointer-events: none;
 
   pre {
+    margin: var(--cds-spacing-05, 1rem);
+    overflow: hidden;
     // OCRA フォントは、昔のコンピュータのターミナルを思わせる、レトロでサイバーパンクな雰囲気を出すために選んだ。 --- IGNORE ---
     // The OCRA font was chosen to give a retro, cyberpunk vibe reminiscent of old computer terminals. --- IGNORE ---
     font-family: var(--font-ocra), monospace;

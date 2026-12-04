@@ -1,0 +1,84 @@
+---
+import { toString } from '@carbon/icon-helpers';
+import Switcher20 from '@carbon/icons/es/switcher/20.js';
+
+/** ナビゲーションの項目 / Navigation items */
+const links = [
+  { label: 'HOME', href: '/' },
+  { label: 'GITHUB', href: 'https://github.com/logue' },
+  { label: 'X_LOG', href: 'https://x.com/logue256' }
+] satisfies { label: string; href: string }[];
+
+const current = Astro.url.pathname;
+const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slot: 'icon' } });
+---
+
+<!-- Carbon の UI シェル。サイドナビは使わない。狭い画面ではスイッチャーパネルにリンクを出す。 --- IGNORE -->
+<!-- Carbon UI shell without a side nav. On narrow screens the links move into a switcher panel. --- IGNORE -->
+<cds-header aria-label=".ELF_LOADED">
+  <cds-header-name href="/" prefix="">.ELF_LOADED</cds-header-name>
+  <cds-header-nav menu-bar-label=".ELF_LOADED">
+    {
+      links.map(link => (
+        <cds-header-nav-item href={link.href} is-active={link.href === current ? '' : undefined}>
+          {link.label}
+        </cds-header-nav-item>
+      ))
+    }
+  </cds-header-nav>
+  <div class="cds--header__global">
+    <cds-header-global-action
+      class="menu-action"
+      aria-label="Menu"
+      panel-id="nav-switcher-panel"
+      tooltip-text="Menu"
+      tooltip-alignment="right"
+    >
+      <Fragment set:html={switcherIcon} />
+    </cds-header-global-action>
+  </div>
+  <cds-header-panel id="nav-switcher-panel" aria-label="Menu">
+    <cds-switcher aria-label="Menu">
+      {
+        links.map(link => (
+          <cds-switcher-item href={link.href} selected={link.href === current ? '' : undefined}>
+            {link.label}
+          </cds-switcher-item>
+        ))
+      }
+    </cds-switcher>
+  </cds-header-panel>
+</cds-header>
+
+<script>
+  // 使う要素だけ読み込む / Import only the elements we use
+  import '@carbon/web-components/es/components/ui-shell/header.js';
+  import '@carbon/web-components/es/components/ui-shell/header-name.js';
+  import '@carbon/web-components/es/components/ui-shell/header-nav.js';
+  import '@carbon/web-components/es/components/ui-shell/header-nav-item.js';
+  import '@carbon/web-components/es/components/ui-shell/header-global-action.js';
+  import '@carbon/web-components/es/components/ui-shell/header-panel.js';
+  import '@carbon/web-components/es/components/ui-shell/switcher.js';
+  import '@carbon/web-components/es/components/ui-shell/switcher-item.js';
+</script>
+
+<style lang="scss">
+  cds-header-name::part(link) {
+    // ブランド名だけアクセントカラーで光らせる / Only the brand glows in the accent color
+    text-shadow: 0 0 8px var(--hud-cyan);
+  }
+
+  cds-header-nav-item::part(link):hover {
+    color: var(--arasaka-red);
+    text-shadow: 0 0 8px var(--arasaka-red);
+  }
+
+  // ヘッダーナビは 66rem（Carbon の lg）未満で消えるので、そのときだけスイッチャーを出す。
+  // The header nav hides below 66rem (Carbon lg); show the switcher only then.
+  @media (min-width: 66rem) {
+    .menu-action,
+    cds-header-panel {
+      display: none;
+    }
+  }
+</style>

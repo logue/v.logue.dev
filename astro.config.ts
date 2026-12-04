@@ -1,0 +1,94 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath, URL } from 'node:url';
+
+import vue from '@astrojs/vue';
+import { defineConfig } from 'astro/config';
+import { loadEnv, type Plugin } from 'vite-plus';
+
+import glsl from 'vite-plugin-glsl';
+import obfuscatorPlugin from 'vite-plugin-javascript-obfuscator';
+
+const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
+  name: string;
+  version: string;
+};
+
+const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
+
+/**
+ * クライアント向けビルドだけを難読化する。SSG のプリレンダリング（Node 上）で
+ * domainLock / selfDefending が動くとビルドが落ちるので、サーバー側には掛けない。
+ * Astro 7 はクライアントを Vite の環境（environment）としてビルドするので applyToEnvironment で絞る。
+ * Obfuscate the client build only. Running domainLock / selfDefending during
+ * prerendering (on Node) would break the build, so the server side is left alone.
+ * Astro 7 builds the client as a Vite environment, hence applyToEnvironment.
+ *
+ * TODO: Astro 7 ではクライアント環境の transform にユーザープラグインが通らず、現状は難読化されていない。
+ * TODO: In Astro 7 user plugins don't see client-environment transforms, so nothing is obfuscated yet.
+ */
+const clientObfuscator = (): Plugin => ({
+  ...(obfuscatorPlugin({
+    // このプラグインを使うとより強固な難読化が行われ、開発ツールをクラッシュさせることができる。 --- IGNORE ---
+    // 本来は解析を困難にするためのものだが、今回は演出として使用した。 --- IGNORE ---
+    // Using this plugin provides stronger obfuscation and can crash dev tools. --- IGNORE ---
+    // Originally intended to make analysis more difficult, but in this case used for performance. --- IGNORE ---
+    include: ['src/**/*.ts', 'src/**/*.vue'],
+    exclude: [/node_modules/, /polyfill/],
+    apply: 'build',
+    debugger: false,
+    options: {
+      optionsPreset: 'default',
+      debugProtection: env.VITE_DISABLE_DEVTOOLS !== 'false', // Crash DevTools
+      debugProtectionInterval: 4000,
+      domainLock: ['v.logue.dev', 'localhost'],
+      domainLockRedirectUrl: 'https://github.com/logue/v.logue.dev/issues',
+      selfDefending: true
+    }
+  }) as Plugin),
+  applyToEnvironment: environment => environment.name === 'client'
+});
+
+/**
+ * Astro Configure
+ *
+ * @see {@link https://docs.astro.build/en/reference/configuration-reference/}
+ */
+export default defineConfig({
+  site: 'https://v.logue.dev',
+  // Cloudflare Pages の静的出力。functions/ は Pages がそのまま動かす。
+  // Static output for Cloudflare Pages. functions/ is served by Pages as-is.
+  output: 'static',
+  integrations: [
+    vue({
+      devtools: true,
+      template: {
+        compilerOptions: {
+          // Carbon の Web Components を Vue のコンポーネントとして解決させない。
+          // Keep Vue from resolving Carbon web components as Vue components.
+          isCustomElement: tag => tag.startsWith('cds-')
+        }
+      }
+    })
+  ],
+  vite: {
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString())
+    },
+    plugins: [glsl(), clientObfuscator()],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '~': fileURLToPath(new URL('./node_modules', import.meta.url))
+      }
+    },
+    server: {
+      // /api/* は Pages Functions。`pnpm dev:functions` で wrangler を 8788 番で起動しておく。
+      // /api/* is Pages Functions. Run wrangler on port 8788 with `pnpm dev:functions`.
+      proxy: { '/api': 'http://localhost:8788' }
+    },
+    build: {
+      target: 'esnext'
+    }
+  }
+});
