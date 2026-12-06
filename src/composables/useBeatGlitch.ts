@@ -9,6 +9,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 // シェーダーのインポート。 --- IGNORE ---
 // Importing shaders. --- IGNORE ---
 import fragmentShader from '@/shader/fragmentShader.glsl';
+import fadeShader from '@/shader/stride11-fade.glsl';
 import vertexShader from '@/shader/vertexShader.glsl';
 
 import type { VrmRenderFunction, VrmRenderTargets, VrmResizePayload } from 'vue-vrm';
@@ -29,6 +30,10 @@ export function useBeatGlitch(getBeatIntensity: () => number) {
   let composer: EffectComposer | undefined;
   /** グリッチシェーダーパス */
   let glitchPass: ShaderPass | undefined;
+  /** PC-8801 風フェードのシェーダーパス / PC-8801 style fade pass */
+  let fadePass: ShaderPass | undefined;
+  /** フェード進行度 (0.0 = 非表示, 1.0 = 表示完了) / Fade progress (0 = hidden, 1 = fully shown) */
+  let fadeProgress = 0;
   /** ビート強度の減衰バッファ */
   let smoothedIntensity = 0;
 
@@ -48,6 +53,26 @@ export function useBeatGlitch(getBeatIntensity: () => number) {
     });
     composer = new EffectComposer(renderer, renderTarget);
     composer.addPass(new RenderPass(scene, camera));
+
+    // 出現演出。グリッチより前に置き、アバターが消えていてもノイズは残す。
+    // Placed before the glitch so the noise keeps running while the avatar is hidden.
+    // 未出現のピクセルは discard されるので、書き込み先を毎回クリアして残像を防ぐ。
+    // Reveal effect. Unrevealed pixels are discarded, so clear the target each frame to avoid stale pixels.
+    fadePass = new ShaderPass(
+      {
+        uniforms: {
+          uSceneTex: { value: null },
+          uResolution: { value: size.clone() },
+          uProgress: { value: fadeProgress }
+        },
+        vertexShader,
+        fragmentShader: fadeShader
+      },
+      'uSceneTex'
+    );
+    fadePass.clear = true;
+    fadePass.enabled = fadeProgress < 1;
+    composer.addPass(fadePass);
 
     // グリッチをシェーダーで実装する。 -- IGNORE
     // Implementing glitch with shaders. -- IGNORE
@@ -89,6 +114,21 @@ export function useBeatGlitch(getBeatIntensity: () => number) {
     composer.setSize(width, height);
     const resolution = glitchPass?.uniforms.uResolution?.value as THREE.Vector2 | undefined;
     resolution?.set(width, height);
+    const fadeResolution = fadePass?.uniforms.uResolution?.value as THREE.Vector2 | undefined;
+    fadeResolution?.set(width, height);
+  };
+
+  /**
+   * フェードの進行度を設定する。完了後はパスを無効化して負荷を減らす。
+   * Set the fade progress. Once complete, the pass is disabled to save work.
+   *
+   * @param progress 0.0 - 1.0
+   */
+  const setFadeProgress = (progress: number) => {
+    fadeProgress = Math.min(1, Math.max(0, progress));
+    if (!fadePass) return;
+    fadePass.uniforms.uProgress!.value = fadeProgress;
+    fadePass.enabled = fadeProgress < 1;
   };
 
   /**
@@ -97,8 +137,8 @@ export function useBeatGlitch(getBeatIntensity: () => number) {
    */
   const render: VrmRenderFunction = ({ renderer, scene, camera, delta, elapsed }) => {
     if (!composer) {
-      // コンポーザーがまだ無いときは素のまま描く / Plain render until the composer exists
-      renderer.render(scene, camera);
+      // コンポーザーがまだ無いときは、フェード完了後なら素のまま描く / Plain render until the composer exists, only once faded in
+      if (fadeProgress >= 1) renderer.render(scene, camera);
       return;
     }
 
@@ -122,7 +162,8 @@ export function useBeatGlitch(getBeatIntensity: () => number) {
     composer?.dispose();
     composer = undefined;
     glitchPass = undefined;
+    fadePass = undefined;
   };
 
-  return { render, onReady, onResize, dispose };
+  return { render, onReady, onResize, dispose, setFadeProgress };
 }

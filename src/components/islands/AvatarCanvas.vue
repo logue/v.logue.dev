@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { onMounted, shallowRef } from 'vue';
+import { onMounted, onUnmounted, shallowRef } from 'vue';
 
 import { VrmCanvas, type CameraInteractionOptions } from 'vue-vrm';
 
 import { useBeatGlitch } from '@/composables/useBeatGlitch';
 import { extractFromZip, fetchAsset, fetchVrm } from '@/services/assetLoader';
-import { getBeatIntensity, markVrmSettled } from '@/stores/audio';
+import { $accessGranted, $audioSettled, getBeatIntensity, startAudio } from '@/stores/audio';
 
 const { vrm, zip, vrma } = defineProps<{
   /** VRM ファイルのパスもしくはID / VRM file path or ID */
@@ -34,23 +34,108 @@ const cameraInteraction: CameraInteractionOptions = { enabled: true, pan: false,
 
 const glitch = useBeatGlitch(getBeatIntensity);
 
+/** フェード 1 回の長さ (ms) / Length of one fade (ms) */
+const FADE_DURATION = 1800;
+/** 表示しておく時間 (ms) / How long the avatar stays shown (ms) */
+const SHOWN_DURATION = 10_000;
+/** 消えている時間 (ms) / How long the avatar stays hidden (ms) */
+const HIDDEN_DURATION = 2000;
+
+/** フェードが終わるまでアニメーションは渡さない。その間は T ポーズのまま。 / Withheld until the fade finishes; T-pose until then. */
+let pendingAnimation: ArrayBuffer | undefined;
+let disposed = false;
+let frame: number | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+/** モデルの読み込み完了（失敗でも解決） / Resolves once the model has loaded (or failed) */
+let resolveModel: (loaded: boolean) => void = () => {};
+const modelLoaded: Promise<boolean> = new Promise(resolve => (resolveModel = resolve));
+
+/** 音楽の準備完了（失敗でも解決） / Resolves once audio has settled (success or not) */
+const audioSettled = () => whenTrue($audioSettled);
+
+/** ストアが true になるまで待つ / Wait until a boolean store becomes true */
+const whenTrue = (store: typeof $audioSettled) =>
+  new Promise<void>(resolve => {
+    const unsubscribe = store.subscribe(value => {
+      if (!value) return;
+      resolve();
+      queueMicrotask(() => unsubscribe());
+    });
+  });
+
+/** 指定時間待つ / Wait for the given time */
+const wait = (ms: number) => new Promise<void>(resolve => (timer = setTimeout(resolve, ms)));
+
 /**
- * ロードが（成否に関わらず）終わったらストアに通知する。失敗してもサイトは開けたいので。
- * Report to the store once loading has settled, success or not. The site should open even on failure.
+ * フェード進行度を from から to へ動かす。
+ * Animate the fade progress from `from` to `to`.
  */
-const settle = () => markVrmSettled();
+const fade = (from: number, to: number) =>
+  new Promise<void>(resolve => {
+    const startedAt = performance.now();
+    const step = (now: number) => {
+      if (disposed) return;
+      const t = Math.min(1, (now - startedAt) / FADE_DURATION);
+      glitch.setFadeProgress(from + (to - from) * t);
+      if (t < 1) frame = requestAnimationFrame(step);
+      else resolve();
+    };
+    frame = requestAnimationFrame(step);
+  });
+
+/**
+ * 音楽・アバター・アニメーションが揃ったらフェードインし、完了後にすべて再生する。
+ * 以降は表示 10 秒 → フェードアウト → 2 秒後にフェードイン を繰り返す。アニメーションと音楽は止めない。
+ * Once audio, avatar and animation are all loaded, fade in and then start everything.
+ * After that, repeat: shown 10s → fade out → fade in 2s later. Animation and music keep going.
+ */
+const run = async () => {
+  const [loaded] = await Promise.all([modelLoaded, audioSettled()]);
+  if (disposed) return;
+  if (!loaded) {
+    // アバターが出せなくても音楽は鳴らす / Play the music even if the avatar can't be shown
+    startAudio();
+    return;
+  }
+  await fade(0, 1);
+  if (disposed) return;
+  animationData.value = pendingAnimation;
+  startAudio();
+
+  while (!disposed) {
+    await wait(SHOWN_DURATION);
+    if (disposed) return;
+    await fade(1, 0);
+    if (disposed) return;
+    await wait(HIDDEN_DURATION);
+    if (disposed) return;
+    await fade(0, 1);
+  }
+};
+
+onUnmounted(() => {
+  disposed = true;
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  clearTimeout(timer);
+});
 
 onMounted(async () => {
+  void run();
+  // ACCESS が押されるまでは何も取りに行かない。
+  // Fetch nothing until ACCESS is pressed.
+  await whenTrue($accessGranted);
+  if (disposed) return;
   // VRM と VRMA ZIP を並列で取りに行く。
   // Fetch the VRM and the VRMA ZIP in parallel.
   try {
     if (!VRMA_FILE_PATTERN.test(vrma)) throw new Error(`Invalid VRMA file name: ${vrma}`);
     const [vrmBuffer, zipBuffer] = await Promise.all([fetchVrm(vrm), fetchAsset(zip)]);
-    animationData.value = extractFromZip(zipBuffer, vrma);
+    pendingAnimation = extractFromZip(zipBuffer, vrma);
     modelData.value = vrmBuffer;
   } catch (e) {
     console.error('[AvatarCanvas] init failed:', e);
-    settle();
+    resolveModel(false);
   }
 });
 </script>
@@ -73,8 +158,8 @@ onMounted(async () => {
     @renderer:ready="glitch.onReady"
     @resize="glitch.onResize"
     @renderer:dispose="glitch.dispose"
-    @model:loaded="settle"
-    @model:error="settle"
+    @model:loaded="resolveModel(true)"
+    @model:error="resolveModel(false)"
   />
 </template>
 

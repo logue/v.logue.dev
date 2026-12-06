@@ -1,59 +1,43 @@
 <script setup lang="ts">
-import { useStore } from '@nanostores/vue';
-import { onMounted, onUnmounted, shallowRef } from 'vue';
+import { onUnmounted, shallowRef } from 'vue';
 
 import { fetchAsset } from '@/services/assetLoader';
-import { $isReady, initAudio, startAudio } from '@/stores/audio';
+import { grantAccess, initAudio, skipAudio } from '@/stores/audio';
 
 /** シャッターが開くアニメーションの長さ (ms)。CSS の transition と揃えること。 / Shutter animation length (ms). Keep in sync with the CSS transition. */
 const OPENING_DURATION = 800;
 
-/**
- * オーディオファイルのパスだけ受け取る。VRM 関連は VrmCanvas の仕事になった。
- * Only receives the audio file path. VRM stuff is now VrmCanvas's problem.
- */
 const { audio } = defineProps<{
   /** アセットサーバー上のオーディオファイルパス / Audio file path on the asset server */
   audio: string;
 }>();
 
-/** オーディオと VRM 両方の準備が完了したかどうか / Whether both audio and VRM are ready */
-const ready = useStore($isReady);
 /** カバーを表示しているか。Astro のアイランドには親がいないので自分で消える。 / Whether the cover is shown. Islands have no parent, so it removes itself. */
 const visible = shallowRef(true);
-
-const isLoading = shallowRef(true);
 const isOpening = shallowRef(false);
 let openingTimer: ReturnType<typeof setTimeout> | undefined;
-
-onMounted(async () => {
-  // オーディオだけ取りに行く。VRM は向こうが勝手に取ってくる。
-  // Only fetching audio. VRM fetches itself over there.
-  try {
-    void initAudio(await fetchAsset(audio));
-    isLoading.value = false;
-  } catch (e) {
-    // 404 など失敗したら静かに消える。叫んでも誰も聞いてない。
-    // On failure (e.g. 404), vanish quietly. Nobody's listening anyway.
-    console.warn('[PageCover] Audio fetch failed, dismissing cover:', e);
-    visible.value = false;
-  }
-});
 
 onUnmounted(() => clearTimeout(openingTimer));
 
 /**
- * システムをオンラインにする。カバーを消して本体を露わにする。
- * Bring the system online. Remove the cover and reveal the main body.
+ * システムをオンラインにする。AudioContext を解放し、アセットの読み込みを始め、カバーを開く。
+ * ローディング表示は出さない。揃ったらアバター側がフェードインする。
+ * Bring the system online: unlock AudioContext, start loading assets, open the cover.
+ * No loading indicator; the avatar fades in once everything has arrived.
  */
 const handleAccess = () => {
   if (isOpening.value) return;
-  // ユーザー操作のコンテキストで start() する。iOS の AudioContext 解放もここで行われる。
-  // Call start() within user gesture context. This is also where iOS AudioContext gets unlocked.
-  startAudio();
+  // ユーザー操作のコンテキストで呼ぶ。iOS の AudioContext 解放もここで行われる。
+  // Called within the user gesture. This is also where iOS AudioContext gets unlocked.
+  grantAccess();
+  fetchAsset(audio)
+    .then(initAudio)
+    .catch((e: unknown) => {
+      console.warn('[PageCover] Audio fetch failed:', e);
+      // 失敗してもアバターは出したいので、準備完了扱いにする / Mark settled anyway so the avatar still appears
+      skipAudio();
+    });
   isOpening.value = true;
-  // アニメーションが終わったらカバーを消す。これもユーザーには見えてないところで静かに行われる。
-  // After the animation ends, remove the cover. This also happens quietly, out of sight of the user.
   openingTimer = setTimeout(() => (visible.value = false), OPENING_DURATION);
 };
 </script>
@@ -71,54 +55,15 @@ const handleAccess = () => {
     </div>
 
     <div class="cover-content">
-      <!-- 読み込み中の描写 -->
-      <!-- Loading depiction -->
-      <div v-if="isLoading || !ready" class="cover-heading blink glitch">
-        SYSTEM_SYNCHRONIZING...
-      </div>
-
-      <div v-else class="action-zone">
-        <div class="cover-heading philosophy">
-          <p
-            lang="ja"
-            data-text="何でもできるということは、 自由度が高い という事ではなく、¥nどうとでもなってしまう ということである。"
-          >
-            何でもできるということは、
-            <em class="glitch">自由度が高い</em>
-            という事ではなく、
-            <br />
-            <em class="glitch">どうとでもなってしまう</em>
-            ということである。
-          </p>
-          <p
-            lang="en"
-            data-text="Having everything at your disposal isn't freedom. It is the inevitability of becoming just... anything."
-          >
-            Having everything at your disposal isn't
-            <em class="glitch">freedom</em>
-            .
-            <br />
-            It is the inevitability of becoming just...
-            <em class="glitch">anything</em>
-            .
-          </p>
-          <!-- ちなみに、この哲学的な引用は、マラソンルビコンを思い起こさせる、白と灰色のメッセージで表示される。 --- IGNORE -->
-          <!-- By the way, this philosophical quote is displayed as a white and gray message reminiscent of the Marathon Rubicon. --- IGNORE -->
-        </div>
-        <!-- ここで、ユーザーは ACCESS する。 -->
-        <!-- どうせ見えないから、アニメーション中もシステムが起動している感を出すために、背景にグリッドを重ねる。 -->
-        <!-- The user grants ACCESS here. -->
-        <!-- Since it's invisible anyway, layering a grid in the background to give a sense of the system being active even during the animation. -->
-        <button class="access-button" type="button" @click="handleAccess">[ ACCESS ]</button>
-      </div>
+      <!-- ここで、ユーザーは ACCESS する。 -->
+      <!-- The user grants ACCESS here. -->
+      <button class="access-button" type="button" @click="handleAccess">[ ACCESS ]</button>
     </div>
   </aside>
 </template>
 
 <style scoped lang="scss">
 @use '@carbon/styles/scss/type';
-
-$glitch-interval: 1.5s;
 
 .page-cover {
   position: fixed;
@@ -191,78 +136,6 @@ $glitch-interval: 1.5s;
     transition: opacity 0.4s ease;
   }
 
-  .cover-heading {
-    @include type.type-style('fluid-heading-05', true);
-    font-family: inherit;
-  }
-
-  .philosophy {
-    margin-block-end: var(--cds-spacing-07, 2rem);
-
-    font-family: var(--font-lubri), sans-serif;
-    color: var(--cds-text-secondary);
-    text-transform: none;
-    opacity: 0.9;
-
-    // タイトルの引用符は、日本語と英語でそれぞれ適切なものを使う。 --- IGNORE ---
-    // セマンティックWebのアクセシビリティの観点から、lang属性を使い分ける。 --- IGNORE ---
-    // Use appropriate quotation marks for Japanese and English. --- IGNORE ---
-    // Use lang attributes for semantic web accessibility. --- IGNORE ---
-
-    p {
-      color: var(--cds-text-secondary);
-
-      & + p {
-        margin-block-start: var(--cds-spacing-05, 1rem);
-      }
-
-      &[lang='ja'] {
-        &::before {
-          content: '「';
-        }
-        &::after {
-          content: '」';
-        }
-      }
-      &[lang='en'] {
-        &::before {
-          content: '“';
-        }
-        &::after {
-          content: '”';
-        }
-      }
-      em {
-        color: var(--cds-text-primary);
-        font-style: normal;
-      }
-    }
-  }
-
-  .glitch {
-    position: relative;
-    display: inline-block;
-    z-index: 0;
-    // text-shadow で RGB ずれを起こす。pseudo-element の詳細度バグと戦うより素直。
-    // RGB shift via text-shadow. Saner than fighting pseudo-element specificity nightmares.
-    animation: glitch-text $glitch-interval infinite step-end;
-  }
-
-  // .blink との同居。両方がアニメーションを主張するので、両方書いてやる。
-  // Cohabitation with .blink. Both want their animation, so we list both.
-  .blink.glitch {
-    animation:
-      blink-animation 1s steps(2, start) infinite,
-      glitch-text $glitch-interval infinite step-end;
-  }
-
-  .blink {
-    color: var(--cds-support-warning);
-    animation: blink-animation 1s steps(2, start) infinite;
-    // そういえば、昔<blink>タグってあったよね。 --- IGNORE ---
-    // By the way, there used to be a <blink> tag, didn't there? --- IGNORE ---
-  }
-
   // Carbon のボタン寸法（lg: 3rem）に合わせた、アクセントカラーのアウトラインボタン。
   // Accent-colored outline button sized like Carbon's lg button (3rem).
   .access-button {
@@ -314,41 +187,6 @@ $glitch-interval: 1.5s;
   }
   100% {
     transform: translate3D(0, 3rem, 0);
-  }
-}
-
-@keyframes glitch-text {
-  // 一瞬だけ壊れる。そういうキャラだから。
-  // Break for just a moment. That's the aesthetic.
-  0% {
-    opacity: 0;
-    transform: translateX(4px);
-    text-shadow: none;
-  }
-  2% {
-    opacity: 1;
-    transform: translateX(-4px);
-    text-shadow: -3px 0 var(--color-ghost-blue);
-  }
-  4% {
-    opacity: 0.5;
-    transform: none;
-    text-shadow: 3px 0 var(--color-ghost-red);
-  }
-  6% {
-    opacity: 1;
-    transform: translateX(-2px);
-    text-shadow:
-      -3px 0 var(--color-ghost-blue),
-      3px 0 var(--color-ghost-red);
-  }
-  8% {
-    transform: none;
-    text-shadow: none;
-  }
-  100% {
-    opacity: 1;
-    text-shadow: none;
   }
 }
 </style>

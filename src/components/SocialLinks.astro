@@ -1,9 +1,8 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 
 import { byId } from '@/content.config';
-import { hasIcon } from '@/services/icons';
+import { hasIcon, iconSvg } from '@/services/icons';
 
 // リンクは src/data/social-links.yaml で管理する / Links live in src/data/social-links.yaml
 const links = byId(await getCollection('socialLinks')).map(entry => entry.data);
@@ -11,10 +10,10 @@ const links = byId(await getCollection('socialLinks')).map(entry => entry.data);
 // アイコンはビルド時に SVG にする。アイコンセットはクライアントに送らない。
 // Icons are rendered to SVG at build time; the icon sets never reach the client.
 // アイコンが無い項目は警告して出さない / Skip (with a warning) entries whose icon isn't available
-const items = links.filter(link => {
-  if (link.icon && hasIcon(link.icon)) return true;
+const items = links.flatMap(link => {
+  if (link.icon && hasIcon(link.icon)) return [{ ...link, svg: iconSvg(link.icon) }];
   console.warn(`[SocialLinks] skipped ${link.name}: unknown icon ${link.icon ?? '(none)'}`);
-  return false;
+  return [];
 });
 ---
 
@@ -30,15 +29,15 @@ const items = links.filter(link => {
           target="_blank"
           data-pause-audio
         >
-          <Icon name={link.icon!} aria-hidden="true" />
+          <Fragment set:html={link.svg} />
         </a>
         <cds-tooltip-content>{link.name}</cds-tooltip-content>
       </cds-tooltip>
     </li>
   ))}
 </ul>
-<!-- astro-icon で描いた Simple Icons のアイコンに、Carbon のツールチップを組み合わせている。 --- IGNORE -->
-<!-- Simple Icons (via astro-icon) combined with Carbon tooltips. --- IGNORE -->
+<!-- src/services/icons.ts で描いたアイコンに、Carbon のツールチップを組み合わせている。 --- IGNORE -->
+<!-- Icons rendered by src/services/icons.ts, combined with Carbon tooltips. --- IGNORE -->
 
 <script>
   import '@carbon/web-components/es/components/tooltip/index.js';

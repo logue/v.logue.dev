@@ -132,20 +132,23 @@
   url: https://account.xbox.com/ja-jp/Profile?Gamertag=Logue256
   icon: simple-icons:xbox
 - 
-  # アイコンがない。 --- IGNORE ---
-  # No icon available. --- IGNORE ---
+  # SecondLifeのビューアの日本語化はだいたい自分がやっている。 --- IGNORE ---
+  # I do most of the translation for the SecondLife viewer. --- IGNORE ---
   name: Second Life
-  url: https://my.secondlife.com/ja/logue.takacs
-  icon: boxicons:hand-rock
-- name: Cluster
+  url: https://my.secondlife.com/logue.takacs
+  icon: custom:secondlife
+- 
+  # Clusterは、VR空間でのコミュニケーションやイベント開催を可能にするプラットフォーム。 --- IGNORE ---
+  # Cluster is a platform that enables communication and event hosting in virtual reality spaces. --- IGN
+  name: Cluster
   url: https://cluster.mu/u/logue
-  icon: simple-icons:eight
-- name: VRoid Hub
+  icon: custom:cluster
+- 
+  # このポートフォリオサイトのアバターはVRoid HubからAPIを取得して表示している。 --- IGNORE ---
+  # The avatar on this portfolio site is displayed by obtaining the API from VRoid Hub. --- IGNORE ---
+  name: VRoid Hub
   url: https://hub.vroid.com/users/2052816
   icon: simple-icons:vroid
-- name: booth
-  url: https://ubiquity.booth.pm
-  icon: simple-icons:booth
 - 
   # 一応VRChatに自分のワールドはある。 --- IGNORE ---
   # I have my own world in VRChat, just in case. --- IGNORE ---
@@ -158,6 +161,12 @@
   name: Pixiv
   url: https://www.pixiv.net/users/256
   icon: simple-icons:pixiv
+- 
+  # とりあえず作ってあるBoothのショップ。ubuiquityとは遍在性という意味。 --- IGNORE ---
+  # A Booth shop that I made for the time being. Ubiquity means omnipresence. --- IGNORE ---
+  name: Booth
+  url: https://ubiquity.booth.pm
+  icon: custom:booth
 - 
   # アカウントがあるだけ --- IGNORE ---
   # Just have an account --- IGNORE ---

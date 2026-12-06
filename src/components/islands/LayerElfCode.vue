@@ -108,6 +108,7 @@ aside {
   position: fixed;
   inset-block-start: 0;
   inset-inline: 0;
+  top: 3rem;
   z-index: 0;
   // gray-500 (#adb5bd) は hard-light で背景を明るくするのに絶妙な輝度である。 --- IGNORE ---
   // gray-500 (#adb5bd) has a perfect brightness for hard-light to brighten the background. --- IGNORE ---

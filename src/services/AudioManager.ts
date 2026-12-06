@@ -6,6 +6,8 @@ export class AudioManager {
   private hasStarted = false;
   private pendingStart = false;
   private isPlayingState = false;
+  /** ユーザー操作待ちだった再生が始まったときに呼ばれる / Called when a start deferred until user interaction begins */
+  public onDeferredStart?: () => void;
 
   constructor() {
     this.ctx = new AudioContext();
@@ -21,36 +23,43 @@ export class AudioManager {
    * Unlock AudioContext for browsers including iOS/Safari with user interaction
    */
   private setupAudioContextUnlock() {
-    const initAudioContext = async () => {
-      console.log('📻️ Attempting to unlock AudioContext...');
-      try {
-        if (this.ctx.state !== 'running') {
-          await this.ctx.resume();
-        }
-
-        // sf2synth.js と同様の wake-up 処理
-        const emptySource = this.ctx.createBufferSource();
-        emptySource.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
-        emptySource.connect(this.ctx.destination);
-        emptySource.start(0);
-        emptySource.stop(0);
-        emptySource.disconnect();
-
-        if (this.pendingStart && !this.hasStarted && this.source) {
-          this.source.start(0);
-          this.hasStarted = true;
-          this.pendingStart = false;
-          this.isPlayingState = true;
-        }
-      } catch (e) {
-        console.warn('❌️ AudioContext unlock failed:', e);
-      }
-    };
+    const initAudioContext = () => void this.unlock();
 
     document.addEventListener('touchstart', initAudioContext, { once: true, passive: true });
     document.addEventListener('pointerdown', initAudioContext, { once: true, passive: true });
     document.addEventListener('mousedown', initAudioContext, { once: true, passive: true });
     document.addEventListener('keydown', initAudioContext, { once: true });
+  }
+
+  /**
+   * AudioContext を有効化する。ユーザー操作のハンドラ内から呼ぶこと。
+   * Unlock the AudioContext. Call from within a user gesture handler.
+   */
+  public async unlock() {
+    console.log('📻️ Attempting to unlock AudioContext...');
+    try {
+      if (this.ctx.state !== 'running') {
+        await this.ctx.resume();
+      }
+
+      // sf2synth.js と同様の wake-up 処理
+      const emptySource = this.ctx.createBufferSource();
+      emptySource.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+      emptySource.connect(this.ctx.destination);
+      emptySource.start(0);
+      emptySource.stop(0);
+      emptySource.disconnect();
+
+      if (this.pendingStart && !this.hasStarted && this.source) {
+        this.source.start(0);
+        this.hasStarted = true;
+        this.pendingStart = false;
+        this.isPlayingState = true;
+        this.onDeferredStart?.();
+      }
+    } catch (e) {
+      console.warn('❌️ AudioContext unlock failed:', e);
+    }
   }
 
   /**

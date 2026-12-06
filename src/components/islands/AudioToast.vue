@@ -2,14 +2,19 @@
 import { useStore } from '@nanostores/vue';
 import { computed } from 'vue';
 
+import { Icon } from '@iconify/vue';
+
 import { $audioPlaying, pauseAudio, toggleAudio } from '@/stores/audio';
 
+import type { IconifyIcon } from '@iconify/types';
+
 /**
- * アイコンは Astro 側でビルド時に SVG にして渡す（アイコンセットをクライアントに送らないため）。
- * Icons are rendered to SVG at build time by Astro and passed in, so icon sets never reach the client.
+ * アイコンは @iconify/vue で描く。データは Astro 側でビルド時に取り出して渡す（アイコンセットや API 通信をクライアントに持ち込まないため）。
+ * Icons are drawn with @iconify/vue. Their data is extracted at build time by Astro and passed in,
+ * so neither the icon sets nor API requests reach the client.
  */
 const { icons } = defineProps<{
-  icons: { play: string; pause: string; note: string; soundcloud: string };
+  icons: Record<'play' | 'pause' | 'note' | 'soundcloud', IconifyIcon>;
 }>();
 
 const isPlaying = useStore($audioPlaying);
@@ -32,11 +37,11 @@ const playback = computed(() =>
         type="button"
         @click="toggleAudio()"
       >
-        <span class="icon" v-html="playback.icon"></span>
+        <Icon :icon="playback.icon" class="icon" aria-hidden="true" />
       </button>
       <div class="audio-toast-content">
         <div class="audio-toast-header">
-          <span class="icon" v-html="icons.note"></span>
+          <Icon :icon="icons.note" class="icon" aria-hidden="true" />
           <strong>{{ playback.status }}</strong>
         </div>
         <div class="audio-toast-body">
@@ -51,7 +56,7 @@ const playback = computed(() =>
             class="soundcloud-link"
             @click="pauseAudio()"
           >
-            <span class="icon" v-html="icons.soundcloud"></span>
+            <Icon :icon="icons.soundcloud" class="icon" aria-hidden="true" />
           </a>
         </div>
       </div>

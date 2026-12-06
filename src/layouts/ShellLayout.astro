@@ -9,7 +9,7 @@ import PageCover from '@/components/islands/PageCover.vue';
 import LayerGlitch from '@/components/LayerGlitch.astro';
 import LayerScanline from '@/components/LayerScanline.astro';
 import schemaData from '@/data/website-schema.json';
-import { iconSvg } from '@/services/icons';
+import { iconData } from '@/services/icons';
 
 interface Props {
   title?: string;
@@ -18,10 +18,10 @@ interface Props {
 const { title = 'logue.dev // PRINCIPAL_UX_ARCHITECT' } = Astro.props;
 
 const audioIcons = {
-  play: iconSvg('bi:play-fill'),
-  pause: iconSvg('bi:pause-fill'),
-  note: iconSvg('bi:music-note-beamed'),
-  soundcloud: iconSvg('simple-icons:soundcloud')
+  play: iconData('carbon:play-filled-alt'),
+  pause: iconData('carbon:pause-filled'),
+  note: iconData('carbon:music'),
+  soundcloud: iconData('simple-icons:soundcloud')
 };
 ---
 
@@ -78,10 +78,8 @@ const audioIcons = {
     <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
   </head>
   <body>
-    <!-- 全ページ共通のカバー。ここで ACCESS してもらう。 --IGNORE -->
-    <!-- オーディオと VRM 両方の準備完了まで ACCESS ボタンは無効化される。 --IGNORE-->
-    <!-- App-wide cover. The user grants ACCESS here. --IGNORE -->
-    <!-- ACCESS button is disabled until both audio and VRM are ready.  --IGNORE -->
+    <!-- 全ページ共通のカバー。ACCESS を押すとアセットの読み込みが始まる。 --IGNORE -->
+    <!-- App-wide cover. Pressing ACCESS starts loading the assets. --IGNORE -->
     <PageCover client:load audio="speaking anything ya (loop).ogg" />
 
     <LayerGlitch />

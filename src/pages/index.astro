@@ -28,8 +28,8 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
   </div>
 
   <section class="avatar cds--col-span-100">
-    <!-- three.js は SSR できないので client:only。準備完了はストア経由で PageCover に伝わる。 -->
-    <!-- client:only because three.js can't SSR. Readiness reaches PageCover through the store. -->
+    <!-- three.js は SSR できないので client:only。読み込み後に stride11 フェードで出現する。 -->
+    <!-- client:only because three.js can't SSR. It fades in with stride11 once loaded. -->
     <AvatarCanvas
       client:only="vue"
       vrm={vrm}

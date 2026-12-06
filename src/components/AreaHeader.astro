@@ -1,6 +1,6 @@
 ---
 import { toString } from '@carbon/icon-helpers';
-import Switcher20 from '@carbon/icons/es/switcher/20';
+import Switcher20 from '@carbon/icons/es/switcher/20.js';
 import { getCollection } from 'astro:content';
 
 import { byId } from '@/content.config';
@@ -63,6 +63,12 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
 </script>
 
 <style lang="scss">
+  // 背景を 25% 透過させる（:host の指定より light DOM 側が優先される）。
+  // Make the background 25% transparent (light DOM rules beat the :host rule).
+  cds-header {
+    background-color: color-mix(in srgb, var(--cds-background) 75%, transparent);
+  }
+
   cds-header-name::part(link) {
     // ブランド名だけアクセントカラーで光らせる / Only the brand glows in the accent color
     text-shadow: 0 0 8px var(--hud-cyan);
