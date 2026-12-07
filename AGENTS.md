@@ -53,7 +53,7 @@ Use `vp toolchain` to inspect tool versions and relationships, or `vp toolchain 
 - Pages are `src/pages/*.astro`; the shared frame is `src/layouts/BaseLayout.astro`. Static parts are `.astro` components in `src/components`; client-side Vue islands live in `src/components/islands`. Stores go in `src/stores`, shared types in `src/types`.
 - Colors: use Carbon tokens (`--cds-*`) for everything except the accent colors and fonts defined in `src/styles/global.scss`.
 - Import Carbon web components per element (e.g. `@carbon/web-components/es/components/ui-shell/header.js`), not the whole package.
-- Render icons at build time with `src/services/icons.ts` (Iconify) or `@carbon/icon-helpers`; do not ship icon sets to the client.
+- Render icons at build time with `src/services/icons.ts` (Iconify); do not ship icon sets to the client.
 - Use the `@/` alias for internal modules instead of `../` imports. Unit tests under `src/**/__tests__/` are the exception and may import the component under test from the parent directory.
 - Use multi-word component and file names (for example, `AreaHeader.astro`, `PageCover.vue`). Follow this convention even when it is not enforced by linting.
 - Use the `VITE_APP_*` prefix for client-exposed environment variables (see `.env.example`), and do not commit `.env` files.

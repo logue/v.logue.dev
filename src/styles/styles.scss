@@ -1,8 +1,8 @@
-// Carbon の土台。IBM Plex は使わないので font-face は読み込まない（モーダル実装時に個別で読む）。
-// Carbon foundation. IBM Plex isn't used here, so its font-face is not emitted.
+// Carbon の土台。
+// Carbon foundation.
 @use '@carbon/styles/scss/config' with (
-  $css--font-face: false,
-  $prefix: 'cds'
+  $css--font-face: true,
+  $css--reset: true
 );
 @use '@carbon/styles/scss/reset';
 @use '@carbon/styles/scss/themes';
@@ -31,17 +31,19 @@
   --cds-icon-inverse: #{colors.$cool-gray-10};
   --cds-border-subtle: #{colors.$cool-gray-80};
 
-  // --- アクセントカラー / Accent colors ---
-  --konpeki-deep: #001524;
-  --hud-cyan: #18ffff;
-  --arasaka-red: #ff003c;
-  --grid-green-rgb: 30, 255, 30;
-  --arasaka-red-rgb: 255, 0, 60;
+  // --- 本文用アクセントカラー / Accent colors ---
+  --color-green: #{colors.$green-20};
+  --color-cyan: #{colors.$cyan-20};
+  --color-red: #{colors.$red-50};
 
-  // バイナリコードのアクセント用カラー / for Binary code accents
-  --color-red: rgb(255, 138, 128);
-  --color-green: rgb(185, 246, 202);
-  --color-blue: rgb(130, 177, 255);
+  // --- グリッドカラー / Grid colors ---
+  --grid-color: #{colors.$green-60};
+  --grid-bg: #{colors.$green-90};
+
+  // バイナリコードのアクセント用カラー / for Binary code accents ---
+  --bin-red: #{colors.$red-30};
+  --bin-green: #{colors.$green-20};
+  --bin-blue: #{colors.$blue-40};
 
   // グリッチエフェクトのゴーストカラー（色収差を意識して青紫 vs マゼンタ〜赤橙）
   // Ghost colors for the glitch effect (blue-purple vs magenta-to-red-orange, like lens aberration)
@@ -68,9 +70,9 @@ body {
 }
 
 body {
-  font-family: var(--font-ocra), monospace;
-  color: var(--hud-cyan);
-  background-color: var(--cds-background);
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+  @include type.font-family('sans');
 }
 
 // Carbon の Web Components が定義されるまで隠す（FOUC 対策）。場所だけは確保しておく。

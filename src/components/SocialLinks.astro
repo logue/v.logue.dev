@@ -17,9 +17,9 @@ const items = links.flatMap(link => {
 });
 ---
 
-<ul class="social-links">
+<cds-grid class="sb-grid" align="center" with-row-gap="" narrow="">
   {items.map(link => (
-    <li>
+    <cds-column class="sb-column">
       <cds-tooltip align="top">
         <a
           aria-label={link.name}
@@ -33,14 +33,15 @@ const items = links.flatMap(link => {
         </a>
         <cds-tooltip-content>{link.name}</cds-tooltip-content>
       </cds-tooltip>
-    </li>
+    </cds-column>
   ))}
-</ul>
+</cds-grid>
 <!-- src/services/icons.ts で描いたアイコンに、Carbon のツールチップを組み合わせている。 --- IGNORE -->
 <!-- Icons rendered by src/services/icons.ts, combined with Carbon tooltips. --- IGNORE -->
 
 <script>
   import '@carbon/web-components/es/components/tooltip/index.js';
+  import '@carbon/web-components/es/components/grid/index.js';
   import { pauseAudio } from '@/stores/audio';
 
   // 外部サイトに飛ぶときは BGM を止める / Pause the BGM when leaving for another site
@@ -71,11 +72,12 @@ const items = links.flatMap(link => {
     &:hover,
     &:focus-visible {
       opacity: 1;
-      color: var(--hud-cyan);
+      color: var(--color-cyan);
       transform: translateY(-3px);
       /* Chromatic aberration: blue ghost shifted left, red ghost shifted right */
       filter: drop-shadow(-0.5rem 0 0.05rem var(--color-ghost-blue))
-        drop-shadow(0.5rem 0 0.05rem var(--color-ghost-red)) drop-shadow(0 0 8px var(--hud-cyan));
+        drop-shadow(0.5rem 0 0.05rem var(--color-ghost-red))
+        drop-shadow(0 0 8px var(--color-ghost-blue));
     }
   }
 </style>

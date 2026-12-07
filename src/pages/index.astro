@@ -85,7 +85,12 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
 
 <style lang="scss">
   .hero {
+    color: var(--color-green);
     margin-block-end: var(--cds-spacing-03, 0.5rem);
+  }
+  .lead {
+    color: var(--color-cyan);
+    text-shadow: (0 1px 4px rgba(0, 0, 0, 0.85));
   }
 
   .avatar {
@@ -101,7 +106,8 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
   }
 
   .seekers {
-    color: rgb(var(--grid-green-rgb));
+    color: var(--color-cyan);
+    text-shadow: (0 1px 4px rgba(0, 0, 0, 0.85));
     opacity: 0.75;
   }
 
@@ -109,10 +115,10 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
   /** Glitch effect on title hover */
   .glitch-text:hover {
     animation: glitch-anim 0.3s infinite;
-    color: var(--arasaka-red);
+    color: var(--color-green);
     text-shadow:
-      2px 0 var(--hud-cyan),
-      -2px 0 var(--arasaka-red);
+      2px 0 var(--color-red),
+      -2px 0 var(--color-cyan);
   }
 
   @keyframes glitch-anim {

@@ -35,7 +35,8 @@ const { category, name, description, url } = Astro.props;
     // Accent-colored left rule only; the background stays clear to show the effects beneath.
     height: 100%;
     padding: var(--cds-spacing-05, 1rem);
-    border-inline-start: 0.25rem solid var(--hud-cyan);
+    border-inline-start: 0.25rem solid var(--color-cyan);
+    text-shadow: (0 1px 4px rgba(0, 0, 0, 0.85));
   }
 
   .achievement-card__title {

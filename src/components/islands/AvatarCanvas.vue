@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, shallowRef } from 'vue';
 
-import { VrmCanvas, type CameraInteractionOptions } from 'vue-vrm';
+import { VrmCanvas, type CameraInteractionOptions, type VrmExpressions } from 'vue-vrm';
 
 import { useBeatGlitch } from '@/composables/useBeatGlitch';
 import { extractFromZip, fetchAsset, fetchVrm } from '@/services/assetLoader';
@@ -31,6 +31,9 @@ const animationData = shallowRef<ArrayBuffer>();
 
 /** ドラッグで回すだけ。パンとズームはさせない。 / Drag to orbit only; no pan or zoom. */
 const cameraInteraction: CameraInteractionOptions = { enabled: true, pan: false, zoom: false };
+
+/** 表情 / Expressions */
+const expressions: VrmExpressions = { relaxed: 0.75 };
 
 const glitch = useBeatGlitch(getBeatIntensity);
 
@@ -150,8 +153,8 @@ onMounted(async () => {
     :camera-distance="7"
     :camera-interaction="cameraInteraction"
     :ambient-light="{ color: '#f8f9fa', intensity: 1.2 }"
-    :directional-light="{ color: '#fffde7', intensity: 1, position: [0, 1, 2] }"
     :render="glitch.render"
+    :expressions="expressions"
     class="avatar-canvas"
     width="min(100%, 56.25vh)"
     bg-transparent

@@ -1,18 +1,17 @@
 ---
-import { toString } from '@carbon/icon-helpers';
-import Switcher20 from '@carbon/icons/es/switcher/20.js';
 import { getCollection } from 'astro:content';
 
 import { byId } from '@/content.config';
+import { iconSvg } from '@/services/icons';
 
 // ナビゲーションは src/data/navigation.yaml で管理する / Navigation lives in src/data/navigation.yaml
 const links = byId(await getCollection('navigation')).map(({ data }) => ({
-  label: data.name,
-  href: data.url
+  name: data.name,
+  url: data.url
 }));
 
 const current = Astro.url.pathname;
-const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slot: 'icon' } });
+const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', height: '20' });
 ---
 
 <!-- Carbon の UI シェル。サイドナビは使わない。狭い画面ではスイッチャーパネルにリンクを出す。 --- IGNORE -->
@@ -23,14 +22,13 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
   </cds-header-name>
   <cds-header-nav menu-bar-label=".ELF_LOADED">
     {links.map(link => (
-      <cds-header-nav-item href={link.href} is-active={link.href === current ? '' : undefined}>
-        {link.label}
+      <cds-header-nav-item href={link.url} is-active={link.url === current ? '' : undefined}>
+        {link.name}
       </cds-header-nav-item>
     ))}
   </cds-header-nav>
   <div class="cds--header__global">
     <cds-header-global-action
-      class="menu-action"
       aria-label="Menu"
       panel-id="nav-switcher-panel"
       tooltip-text="Menu"
@@ -42,8 +40,8 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
   <cds-header-panel id="nav-switcher-panel" aria-label="Menu">
     <cds-switcher aria-label="Menu">
       {links.map(link => (
-        <cds-switcher-item href={link.href} selected={link.href === current ? '' : undefined}>
-          {link.label}
+        <cds-switcher-item href={link.url} selected={link.url === current ? '' : undefined}>
+          {link.name}
         </cds-switcher-item>
       ))}
     </cds-switcher>
@@ -67,23 +65,53 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
   // Make the background 25% transparent (light DOM rules beat the :host rule).
   cds-header {
     background-color: color-mix(in srgb, var(--cds-layer-01) 75%, transparent);
-    mix-blend-mode: multiply;
+    box-shadow: 0 2px 6px var(--cds-shadow);
+    border: 1px solid var(--cds-border-subtle);
+  }
+
+  // ぼかしは疑似要素に付ける。cds-header 自体に付けると、中の position: fixed のパネルが
+  // ヘッダー基準の配置になり、高さ 0 で開かなくなる。mix-blend-mode も併用しないこと（ぼかす前の背景が透ける）。
+  // Blur on a pseudo-element: on cds-header itself it would become the containing block of the fixed
+  // panel, collapsing it to zero height. Don't add mix-blend-mode either (the unblurred backdrop shows through).
+  cds-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
   }
 
   cds-header-name::part(link) {
     // ブランド名だけアクセントカラーで光らせる / Only the brand glows in the accent color
-    text-shadow: 0 0 8px var(--hud-cyan);
+    text-shadow: 0 0 8px var(--color-cyan);
+    font-family: var(--font-ocra), monospace;
+  }
+
+  // ナビを右に寄せ、項目の地を透過して cds-header の背景を見せる（ホバー時の色は残る）。
+  // Align the nav right and let the cds-header background show through (hover color is kept).
+  cds-header-nav {
+    --cds-background: transparent;
+    margin-inline-start: auto;
   }
 
   cds-header-nav-item::part(link):hover {
-    color: var(--arasaka-red);
-    text-shadow: 0 0 8px var(--arasaka-red);
+    color: var(--color-red);
+    text-shadow: 0 0 8px var(--color-red);
+  }
+
+  // Iconify の path は currentColor 指定なので、Carbon が svg に付ける色を引き継がせる。
+  // Iconify paths use currentColor; inherit the fill Carbon sets on the svg instead.
+  cds-header-global-action :global(path) {
+    fill: inherit;
   }
 
   // ヘッダーナビは 66rem（Carbon の lg）未満で消えるので、そのときだけスイッチャーを出す。
+  // 領域ごと消さないと、余白を取ってナビが右端に寄らない。
   // The header nav hides below 66rem (Carbon lg); show the switcher only then.
+  // Hide the whole area, or it takes the free space and keeps the nav off the right edge.
   @media (min-width: 66rem) {
-    .menu-action,
+    .cds--header__global,
     cds-header-panel {
       display: none;
     }

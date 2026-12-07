@@ -57,7 +57,7 @@ const handleAccess = () => {
     <div class="cover-content">
       <!-- ここで、ユーザーは ACCESS する。 -->
       <!-- The user grants ACCESS here. -->
-      <button class="access-button" type="button" @click="handleAccess">[ ACCESS ]</button>
+      <cds-button kind="danger-ghost" size="2xl" @click="handleAccess">[ ACCESS ]</cds-button>
     </div>
   </aside>
 </template>
@@ -113,8 +113,12 @@ const handleAccess = () => {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(var(--grid-green-rgb), 0.25) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(var(--grid-green-rgb), 0.25) 1px, transparent 1px);
+      linear-gradient(color-mix(in srgb, var(--grid-color) 25%, transparent) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--grid-color) 25%, transparent) 1px,
+        transparent 1px
+      );
     background-size: 3rem 3rem;
     background-color: var(--cds-background);
     // fixed にすることで、シャッターが動いてもグリッドは「背景」に固定される。
@@ -131,33 +135,6 @@ const handleAccess = () => {
     position: relative;
     z-index: 2;
     text-align: center;
-    padding-inline: var(--cds-spacing-05, 1rem);
-    font-family: 'Courier New', Courier, monospace;
-    transition: opacity 0.4s ease;
-  }
-
-  // Carbon のボタン寸法（lg: 3rem）に合わせた、アクセントカラーのアウトラインボタン。
-  // Accent-colored outline button sized like Carbon's lg button (3rem).
-  .access-button {
-    @include type.type-style('body-compact-02');
-    min-block-size: 3rem;
-    padding-inline: var(--cds-spacing-07, 2rem);
-    border: 1px solid var(--arasaka-red);
-    color: var(--arasaka-red);
-    background: transparent;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all 0.2s;
-
-    &:focus-visible {
-      outline: 2px solid var(--cds-focus);
-      outline-offset: 2px;
-    }
-
-    &:hover {
-      background-color: rgba(var(--arasaka-red-rgb), 0.2);
-      box-shadow: 0 0 15px rgba(var(--arasaka-red-rgb), 0.8);
-    }
   }
 
   // 発火時：三角形をそれぞれの頂点方向へ飛ばす

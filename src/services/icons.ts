@@ -6,11 +6,11 @@ import { customIcons } from '@/data/customIcons.ts';
 
 import type { IconifyIcon, IconifyJSON } from '@iconify/types';
 
-const collections: Record<string, IconifyJSON> = {
-  carbon: carbon as IconifyJSON,
-  'simple-icons': simpleIcons as IconifyJSON,
-  custom: customIcons
-};
+const collections: Map<string, IconifyJSON> = new Map([
+  ['carbon', carbon as IconifyJSON],
+  ['simple-icons', simpleIcons as IconifyJSON],
+  ['custom', customIcons]
+]);
 
 /**
  * `prefix:name` 形式の Iconify アイコンを SVG 文字列にする。ビルド時（Astro のフロントマター）専用。
@@ -20,9 +20,7 @@ const collections: Record<string, IconifyJSON> = {
  */
 export function iconSvg(icon: string, attrs: Record<string, string> = {}): string {
   const [prefix = '', name = ''] = icon.split(':');
-  const collection = Object.prototype.hasOwnProperty.call(collections, prefix)
-    ? collections[prefix]
-    : undefined;
+  const collection = collections.get(prefix);
   const data = collection ? getIconData(collection, name) : null;
   if (!data) throw new Error(`[icons] Unknown icon: ${icon}`);
   const { attributes, body } = iconToSVG(data, { height: '1em' });
@@ -40,9 +38,7 @@ export function iconSvg(icon: string, attrs: Record<string, string> = {}): strin
  */
 export function hasIcon(icon: string): boolean {
   const [prefix = '', name = ''] = icon.split(':');
-  const collection = Object.prototype.hasOwnProperty.call(collections, prefix)
-    ? collections[prefix]
-    : undefined;
+  const collection = collections.get(prefix);
   return !!collection && !!getIconData(collection, name);
 }
 
@@ -54,9 +50,7 @@ export function hasIcon(icon: string): boolean {
  */
 export function iconData(icon: string): IconifyIcon {
   const [prefix = '', name = ''] = icon.split(':');
-  const collection = Object.prototype.hasOwnProperty.call(collections, prefix)
-    ? collections[prefix]
-    : undefined;
+  const collection = collections.get(prefix);
   const data = collection ? getIconData(collection, name) : null;
   if (!data) throw new Error(`[icons] Unknown icon: ${icon}`);
   return data;

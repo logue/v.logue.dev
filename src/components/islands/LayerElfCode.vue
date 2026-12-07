@@ -40,21 +40,23 @@ d0 15 00 00 00 00 00 00  // ........
 const highlightMap: TextHighlightMap = {
   magic: {
     pattern: /7f 45 4c 46|\.ELF/g,
-    color: 'var(--color-green)'
+    color: 'var(--bin-green)'
   },
   comments: {
     pattern: /\/\//gm,
-    color: 'var(--color-blue)'
+    color: 'var(--bin-blue)'
   },
   architecture: {
     // コメントの方のb7は無視されるが仕方があるまい。 --- IGNORE ---
     // The b7 in the comment will be ignored. --- IGNORE ---
     pattern: /\bb7\b/g,
-    color: 'var(--color-red)'
+    color: 'var(--bin-red)'
   },
   pointers: {
+    // 地の文字色（--cds-text-secondary）より明るくする。 --- IGNORE ---
+    // Brighter than the base text color (--cds-text-secondary). --- IGNORE ---
     pattern: /\b40\b|@/g,
-    color: 'var(--cds-text-secondary)'
+    color: 'var(--cds-text-primary)'
   }
 };
 

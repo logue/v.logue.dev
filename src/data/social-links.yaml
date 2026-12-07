@@ -4,31 +4,31 @@
   # Unfortunately, the blue bird is no more. --- IGNORE ---
   name: X
   url: https://x.com/logue256
-  icon: simple-icons:x
+  icon: carbon:logo-x
 - 
   # Facebook はまだ生きてるけど、有名人や著名なサイトを騙った広告が出たあたりから使わなくなった。。 --- IGNORE ---
   # Facebook is still alive, but I stopped using it after ads started appearing that impersonated celebrities and prominent sites... --- IGNORE ---
   name: Facebook
   url: https://facebook.com/logue256
-  icon: simple-icons:facebook
+  icon: carbon:logo-facebook
 - 
   # 全く使ってないけど、念のため残してる --- IGNORE ---
   # I don't use it at all, but I'm keeping it just in case --- IGNORE
   name: Instagram
   url: https://instagram.com/logue256
-  icon: simple-icons:instagram
+  icon: carbon:logo-instagram
 - 
   # 劣化Facebookに見えるのは気のせいだろうか？
   # Is it just me, or does it look like a degraded version of Facebook?
   name: LinkedIn
   url: https://linkedin.com/in/logue
-  icon: simple-icons:linkedin
+  icon: carbon:logo-linkedin
 - 
   # ここでの活動がメインになってる --- IGNORE ---
   # This is where most of my activity happens --- IGNORE ---
   name: GitHub
   url: https://github.com/logue
-  icon: simple-icons:github
+  icon: carbon:logo-github
 - 
   # これから活動するかも --- IGNORE ---
   # I might be active here in the future --- IGNORE ---
@@ -45,17 +45,23 @@
   url: https://ja.stackoverflow.com/users/5461/logue
   icon: simple-icons:stackoverflow
 - 
+  # 2018〜2021年頃にかけて、よく使っていた。この当時もキレッキレのことを書いていたらしい。 --- IGNORE ---
+  # I used to use it a lot from around 2018 to 2021. Apparently, I was writing some sharp stuff even back then. --- IGNORE ---
+  name: Quora
+  url: https://jp.quora.com/profile/Logue
+  icon: carbon:logo-quora
+- 
   # 消去法で割とよく使う --- IGNORE ---
   # I use it quite often by process of elimination --- IGNORE ---
   name: Discord
   url: https://discord.com/users/300930832699490306
-  icon: simple-icons:discord
+  icon: carbon:logo-discord
 - 
   # ここもあまり更新してないけど、たまに何か書いてる --- IGNORE ---
   # I don't update it much, but I occasionally write something --- IGNORE ---
   name: Tumblr
   url: https://blog.logue.be/
-  icon: simple-icons:tumblr
+  icon: carbon:logo-tumblr
 - 
   # LINE は好きではない。 --- IGNORE ---
   # I don't like LINE. --- IGNORE ---
@@ -109,7 +115,7 @@
   # For MV release --- IGNORE ---
   name: YouTube
   url: https://youtube.com/c/logue256
-  icon: simple-icons:youtube
+  icon: carbon:logo-youtube
 - 
   # 黎明期はよくアップしていたが、最近はあまり更新してない --- IGNORE ---
   # I used to upload a lot during the early days, but I haven't updated it much

@@ -42,12 +42,12 @@ const playback = computed(() =>
       <div class="audio-toast-content">
         <div class="audio-toast-header">
           <Icon :icon="icons.note" class="icon" aria-hidden="true" />
-          <strong>{{ playback.status }}</strong>
+          <strong class="audio-toast-state">{{ playback.status }}</strong>
         </div>
         <div class="audio-toast-body">
-          speaking anything ya
           <!-- 曲名がハードコーディングされているのは、自分が作曲者だからなのだ。-->
           <!-- The music title is hardcoded because I'm the composer. -->
+          <span class="audio-toast-title">speaking anything ya</span>
           <a
             aria-label="SoundCloud"
             href="https://soundcloud.com/logue256/sets/bgm?si=5a4a228532a24e8c8ad96140f3d120b2&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
@@ -86,14 +86,13 @@ const playback = computed(() =>
   gap: var(--cds-spacing-03, 0.5rem);
   height: 3rem;
   width: 3rem;
-  border-radius: 999px;
   border: 1px solid var(--cds-border-subtle);
-  background: color-mix(in srgb, var(--cds-background) 85%, transparent);
+  background: color-mix(in srgb, var(--cds-background) 50%, transparent);
+  background-blend-mode: multiply;
   box-shadow: 0 2px 6px var(--cds-shadow);
   backdrop-filter: blur(6px);
   transition:
     width 0.24s ease,
-    border-radius 0.24s ease,
     background-color 0.24s ease;
 
   // 普段はボタンだけ。必要になった時だけ情報を見せる。たぶん誰も本文は読んでない。
@@ -101,9 +100,13 @@ const playback = computed(() =>
   &:hover,
   &:focus-within {
     width: min(22rem, calc(100vw - 2rem));
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--cds-background) 95%, transparent);
+    background: color-mix(in srgb, var(--cds-background) 50%, transparent);
+    background-blend-mode: multiply;
   }
+}
+
+.audio-toast-state {
+  color: var(--color-red);
 }
 
 .audio-control {
@@ -111,7 +114,6 @@ const playback = computed(() =>
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 50%;
   font-size: 1.25rem;
   color: var(--cds-text-on-color);
   background-color: var(--cds-button-primary);

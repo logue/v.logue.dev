@@ -1,6 +1,6 @@
 <footer class="area-footer text-center">
   <p>
-    ACCESS_GRANTED //
+    ACCESS_GRANTED&nbsp;//&nbsp;
     <span class="stable">SYSTEM_STABLE</span>
   </p>
   <address>&copy;2026 BY LOGUE</address>
@@ -12,12 +12,13 @@
   @use '@carbon/styles/scss/type';
 
   .area-footer {
+    font-family: var(--font-ocra), monospace;
     @include type.type-style('label-01');
     padding-block: var(--cds-spacing-05, 1rem);
   }
 
   .stable {
-    color: var(--arasaka-red);
+    color: var(--color-red);
   }
 
   address {
