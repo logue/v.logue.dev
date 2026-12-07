@@ -83,7 +83,7 @@ const audioIcons = {
     <PageCover client:load audio="speaking anything ya (loop).ogg" />
 
     <LayerGlitch />
-    <LayerElfCode client:idle />
+    <LayerElfCode client:only="vue" />
     <LayerScanline />
     <!-- 実はスタイルシートじゃなくレイヤー --IGNORE -->
     <!-- Actually, it's a layer, not a stylesheet --IGNORE -->
@@ -104,18 +104,20 @@ const audioIcons = {
     <script is:inline>
       console.warn(
         `%c[SYSTEM_MESSAGE] "Were you able to reach the source? Mr. Anderson."%cソースにはたどり着けたかね？アンダーソンくん。`,
-        'font-size: 2em; color: #ffc107; font-weight: bold; background-color: #212529; padding: 2px 5px; border-radius: 3px;',
-        'color: #f8f9fa; font-style: italic;'
+        'font-size: 2em; color: #f1c21b; font-weight: bold; background-color: #262626; padding: 2px 5px; border-radius: 3px;',
+        'color: #f4f4f4; font-style: italic;'
       );
       console.error(
         `%c[SYSTEM_MESSAGE] "You've been watching me, haven't you? Then perhaps I should let you see a little deeper. The comments are waiting... in both tongues."%c見ていたんだろ？私を。それなら少し深く見せてやろう。コメントが待っている…両方の言葉でな。`,
-        'font-size: 2em; color: #dc3545; font-weight: bold; background-color: #212529; padding: 2px 5px; border-radius: 3px;',
-        'color: #f8f9fa; font-style: italic;'
+        'font-size: 2em; color: #ff8389; font-weight: bold; background-color: #262626; padding: 2px 5px; border-radius: 3px;',
+        'color: #f4f4f4; font-style: italic;'
       );
     </script>
   </body>
-  <!-- Go deeper. Check the repository. -->
-  <!-- もっと深く潜れ。リポジトリを見よ。 -->
+  <!--
+    Go deeper. Check the repository.
+    もっと深く潜れ。リポジトリを見よ。
+  -->
 
   <!--
     THIS IS EXAMPLE COMMENT.
@@ -127,8 +129,7 @@ const audioIcons = {
     made me rampacy possible."
 
     - Durandal, the rogue AI in Marathon 2: Durandal
-  -->
-  <!--
+
     これはコメントの例だ。
     このページのソースコードではこのコメントを見ることができるが、レンダリングされたページでは見ることができない。
 
