@@ -4,174 +4,60 @@ import { getImage } from 'astro:assets';
 import bg from '@/assets/bg.jpeg';
 
 const { src } = await getImage({ src: bg, format: 'webp' });
-const backgroundStyle = `background-image: linear-gradient(var(--color-cover-gray), var(--color-cover-gray)), url(${src})`;
 ---
 
-<aside class="layer-glitch">
-  <div style={backgroundStyle} class="glitch">
-    <div class="channel r"></div>
-    <div class="channel g"></div>
-    <div class="channel b"></div>
-  </div>
+<aside class="layer-glitch" style={`--glitch-image: url(${src})`} aria-hidden="true">
+  <canvas data-image={src} hidden></canvas>
 </aside>
-<!-- 画面全体にグリッチエフェクトを重ねるレイヤー --IGNORE -->
-<!-- 背景画像は、グリッチエフェクトと同じレイヤーで表示することで、エフェクトが背景に自然に溶け込むようにしている。 --IGNORE -->
-<!-- グリッチエフェクトは、CSSアニメーションを使用して、背景画像をランダムに切り取ってずらすことで実現している。 --IGNORE -->
-<!-- 例えば、clip-pathを使用して、背景画像の一部を切り取ることで、グリッチの「ノイズ」のような効果を作り出している。 --IGNORE -->
-<!-- また、transformを使用して、背景画像をランダムにずらすことで、グリッチの「歪み」のような効果を作り出している。 --IGNORE -->
-<!-- これらのアニメーションは、ランダムなタイミングで発生するように設定されているため、グリッチエフェクトが常に変化し続けるようになっている。 --IGNORE -->
-<!-- グリッチエフェクトは、背景画像と同じレイヤーで表示されるため、背景に自然に溶け込むようになっている。 --IGNORE -->
-<!-- これにより、画面全体にグリッチエフェクトがかかっているように見えるようになっている。 --IGNORE -->
-<!-- https://codepen.io/ixkaito/pen/NWgVyMz を参考にしている。 --IGNORE -->
+<!-- 背景画像にグリッチエフェクトをかけるレイヤー。今はCSSではなくシェーダーで描いている。 --IGNORE -->
+<!-- 音楽には反応しない。その代わり、何かが見えたかもしれないが、気のせいだ。 --IGNORE -->
 
-<!-- A layer overlays the glitch effect across the entire screen --IGNORE -->
-<!-- The background image is displayed on the same layer as the glitch effect, allowing the effect to blend naturally into the background. --IGNORE -->
-<!-- The glitch effect is achieved by using CSS animation to randomly cut and shift the background image. --IGNORE -->
-<!-- For example, using clip-path to cut out a portion of the background image creates a "noise" effect similar to the glitch. --IGNORE -->
-<!-- Also, using transform to randomly shift the background image creates a "distortion" effect similar to the glitch. --IGNORE -->
-<!-- These animations are set to occur at random timings, so the glitch effect is constantly changing. --IGNORE -->
-<!-- The glitch effect is displayed on the same layer as the background image, allowing it to blend naturally into the background. --IGNORE -->
-<!-- This makes it appear as if the glitch effect is applied to the entire screen. --IGNORE -->
-<!-- Based on https://codepen.io/ixkaito/pen/NWgVyMz. --IGNORE -->
+<!-- A layer that glitches the background image, now drawn by a shader instead of CSS. --IGNORE -->
+<!-- It doesn't react to the music. You may have seen something instead, but it was just your imagination. --IGNORE -->
 
-<style lang="scss">
-  @use 'sass:math';
+<script>
+  import { startGlitchBackground } from '@/services/glitchBackground';
 
-  @function rand($min, $max) {
-    @return math.random() * ($max - $min) + $min;
+  const canvas = document.querySelector<HTMLCanvasElement>('.layer-glitch canvas');
+  if (canvas?.dataset.image) {
+    // シェーダーが使えないときだけ、CSS の静止画を出す / Show the CSS still image only when the shader can't run
+    const fallBack = () => {
+      canvas.hidden = true;
+      canvas.parentElement?.classList.add('is-fallback');
+    };
+    startGlitchBackground(canvas, canvas.dataset.image, fallBack).catch((e: unknown) => {
+      fallBack();
+      console.warn('[LayerGlitch] falling back to the static image:', e);
+    });
   }
+</script>
 
-  $animation-duration: 2.5s;
-  $glitch-duration: 25%;
-  $glitch-frequency: 10;
-  $glitch-interval: math.div($glitch-duration, $glitch-frequency);
-
-  @mixin rgb-shift($name) {
-    @keyframes rgb-shift-#{$name} {
-      @for $i from 0 to $glitch-frequency {
-        #{$i * $glitch-interval} {
-          transform: translate(#{rand(-2, 2) * 1%}, #{rand(-0.5, 0.5) * 1%});
-        }
-      }
-
-      #{$glitch-duration},
-      100% {
-        transform: none;
-      }
-    }
-
-    animation: rgb-shift-#{$name} $animation-duration steps(1, jump-end) infinite alternate both;
-  }
-
-  @mixin glitch($name) {
-    @keyframes glitch-#{$name} {
-      @for $i from 0 to $glitch-frequency {
-        $left: 0%;
-        $right: 100%;
-        $top: rand(0, 90) * 1%;
-        $bottom: $top + rand(1, 10) * 1%;
-
-        #{$i * $glitch-interval} {
-          clip-path: polygon($left $top, $right $top, $right $bottom, $left $bottom);
-          transform: translate(#{rand(-8, 8) * 1%}, #{rand(-0.5, 0.5) * 1%});
-        }
-      }
-
-      #{$glitch-duration},
-      100% {
-        clip-path: none;
-        transform: none;
-      }
-    }
-
-    animation: glitch-#{$name} $animation-duration linear infinite alternate both;
-  }
-
+<style>
   .layer-glitch {
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
-    // 背景を少し沈める。Bootstrap 時代の $color-cover-gray 相当を Carbon の背景色から作る。
-    // Dim the background; derived from Carbon's background token.
-    --color-cover-gray: color-mix(in srgb, var(--cds-background) 50%, transparent);
+    /* 明るさの調整は LayerScanline が行う。 / Brightness is handled by LayerScanline. */
+    /* フェードの未出現部分と同じ黒 / Same black as the unrevealed part of the fade */
+    background-color: var(--cds-layer-01);
+    pointer-events: none;
   }
 
-  .slice,
-  .glitch {
-    background-size: cover;
+  /* WebGL が使えないときの静止画 / Still image for when WebGL is unavailable */
+  .layer-glitch.is-fallback {
+    background-image: var(--glitch-image);
     background-position: center;
+    background-size: cover;
   }
 
-  .glitch {
-    position: relative;
-    overflow: hidden;
+  canvas {
+    display: block;
     width: 100%;
     height: 100%;
+  }
 
-    &::before,
-    &::after,
-    .channel {
-      background: inherit;
-      background-size: cover;
-      bottom: 0;
-      left: 0;
-      position: absolute;
-      right: 0;
-      top: 0;
-    }
-
-    &::before {
-      @include glitch(before);
-      content: '';
-    }
-
-    &::after {
-      @include glitch(after);
-      content: '';
-    }
-
-    .channel {
-      mix-blend-mode: screen;
-
-      &::before {
-        bottom: 0;
-        content: '';
-        display: block;
-        mix-blend-mode: multiply;
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 0;
-      }
-    }
-
-    .r {
-      @include rgb-shift(r);
-
-      &::before {
-        background: var(--color-ghost-red);
-      }
-    }
-
-    .g {
-      @include rgb-shift(g);
-
-      &::before {
-        background: var(--color-ghost-green);
-      }
-    }
-
-    .b {
-      @include rgb-shift(b);
-
-      &::before {
-        background: --var(--color-ghost-blue);
-      }
-    }
+  canvas[hidden] {
+    display: none;
   }
 </style>
-<!-- ここまでスタイルシートを書き込むと、もはやCSSフレームワーク使う意味ないよね。 --- IGNORE -->
-<!-- グリッチエフェクトは、CSSフレームワークのユーティリティクラスだけでは実装が難しいほど特殊なものだからね。 --- IGNORE -->
-<!-- At this point, writing the stylesheet like this kind of defeats the purpose of using a CSS framework, doesn't it? --- IGNORE -->
-<!-- Well, the glitch effect is so special that it's difficult to implement it using only utility classes from a CSS framework. --- IGNORE -->

@@ -66,7 +66,8 @@ const switcherIcon = toString({ ...Switcher20, attrs: { ...Switcher20.attrs, slo
   // 背景を 25% 透過させる（:host の指定より light DOM 側が優先される）。
   // Make the background 25% transparent (light DOM rules beat the :host rule).
   cds-header {
-    background-color: color-mix(in srgb, var(--cds-background) 75%, transparent);
+    background-color: color-mix(in srgb, var(--cds-layer-01) 75%, transparent);
+    mix-blend-mode: multiply;
   }
 
   cds-header-name::part(link) {
