@@ -183,7 +183,7 @@
   # ko-fiは、寄付や支援者を募るためのプラットフォームで、クリエイターがファンから直接支援を受けることができるサービス。 --- IGNORE ---
   # Ko-fi is a platform for soliciting donations and supporters, allowing creators to receive direct support from their fans. --- IGNORE ---
   name: Ko-fi
-  url: https://ko-fi.com/logue256
+  url: https://ko-fi.com/logue
   icon: simple-icons:kofi
 - name: PayPal
   url: https://paypal.me/logue256

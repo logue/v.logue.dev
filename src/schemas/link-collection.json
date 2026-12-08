@@ -18,6 +18,6 @@
         "description": "Iconify' icon."
       }
     },
-    "required": ["name", "url"]
+    "required": ["name"]
   }
 }

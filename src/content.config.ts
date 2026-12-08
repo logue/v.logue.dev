@@ -10,7 +10,7 @@ import { parse } from 'yaml';
  */
 const linkSchema = z.object({
   name: z.string(),
-  url: z.string(),
+  url: z.string().optional(),
   icon: z.string().optional()
 });
 

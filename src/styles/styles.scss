@@ -22,6 +22,9 @@
   --cds-layer-01: #{colors.$cool-gray-90};
   --cds-layer-02: #{colors.$cool-gray-80};
   --cds-layer-03: #{colors.$cool-gray-70};
+  --cds-layer-background-01: #{colors.$cool-gray-100};
+  --cds-layer-background-02: #{colors.$cool-gray-90};
+  --cds-layer-background-03: #{colors.$cool-gray-100};
   --cds-text-primary: #{colors.$cool-gray-10};
   --cds-text-secondary: #{colors.$cool-gray-30};
   --cds-icon-primary: #{colors.$cool-gray-10};
@@ -58,10 +61,10 @@
 
 @font-face {
   font-family: 'ocra';
-  src: url('@/assets/fonts/ocra.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
+  src: url('@/assets/fonts/ocra.woff2') format('woff2');
 }
 
 html,

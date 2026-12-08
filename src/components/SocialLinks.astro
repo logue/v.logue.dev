@@ -17,9 +17,9 @@ const items = links.flatMap(link => {
 });
 ---
 
-<cds-grid class="sb-grid" align="center" with-row-gap="" narrow="">
+<ul class="social-links">
   {items.map(link => (
-    <cds-column class="sb-column">
+    <li>
       <cds-tooltip align="top">
         <a
           aria-label={link.name}
@@ -33,15 +33,14 @@ const items = links.flatMap(link => {
         </a>
         <cds-tooltip-content>{link.name}</cds-tooltip-content>
       </cds-tooltip>
-    </cds-column>
+    </li>
   ))}
-</cds-grid>
+</ul>
 <!-- src/services/icons.ts で描いたアイコンに、Carbon のツールチップを組み合わせている。 --- IGNORE -->
 <!-- Icons rendered by src/services/icons.ts, combined with Carbon tooltips. --- IGNORE -->
 
 <script>
   import '@carbon/web-components/es/components/tooltip/index.js';
-  import '@carbon/web-components/es/components/grid/index.js';
   import { pauseAudio } from '@/stores/audio';
 
   // 外部サイトに飛ぶときは BGM を止める / Pause the BGM when leaving for another site
@@ -52,18 +51,23 @@ const items = links.flatMap(link => {
 
 <style lang="scss">
   .social-links {
+    --icon-size: 1.75rem;
+    --gap: var(--cds-spacing-05, 1rem);
+
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--cds-spacing-05, 1rem) var(--cds-spacing-06, 1.5rem);
-    margin: 0;
+    gap: var(--gap);
+    /* 1行あたり最大16個（アイコン16個 + 間隔15個分の幅） / At most 16 per row (16 icons + 15 gaps) */
+    max-width: calc(16 * var(--icon-size) + 15 * var(--gap));
+    margin: 0 auto;
     padding: 0;
     list-style: none;
   }
 
   .cyber-icon-link {
     display: inline-block;
-    font-size: 1.75rem;
+    font-size: var(--icon-size);
     line-height: 1;
     color: var(--cds-icon-primary);
     opacity: 0.8;

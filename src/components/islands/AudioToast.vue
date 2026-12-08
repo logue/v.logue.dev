@@ -31,17 +31,17 @@ const playback = computed(() =>
   <div class="audio-toast-container">
     <section class="audio-toast" aria-label="Audio controls">
       <button
-        :aria-label="playback.title"
-        :title="playback.title"
         class="audio-control"
+        :title="playback.title"
         type="button"
+        :aria-label="playback.title"
         @click="toggleAudio()"
       >
-        <Icon :icon="playback.icon" class="icon" aria-hidden="true" />
+        <Icon class="icon" :icon="playback.icon" aria-hidden="true" />
       </button>
       <div class="audio-toast-content">
         <div class="audio-toast-header">
-          <Icon :icon="icons.note" class="icon" aria-hidden="true" />
+          <Icon class="icon" :icon="icons.note" aria-hidden="true" />
           <strong class="audio-toast-state">{{ playback.status }}</strong>
         </div>
         <div class="audio-toast-body">
@@ -49,14 +49,14 @@ const playback = computed(() =>
           <!-- The music title is hardcoded because I'm the composer. -->
           <span class="audio-toast-title">speaking anything ya</span>
           <a
-            aria-label="SoundCloud"
+            class="soundcloud-link"
             href="https://soundcloud.com/logue256/sets/bgm?si=5a4a228532a24e8c8ad96140f3d120b2&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
             target="_blank"
             rel="noopener noreferrer"
-            class="soundcloud-link"
+            aria-label="SoundCloud"
             @click="pauseAudio()"
           >
-            <Icon :icon="icons.soundcloud" class="icon" aria-hidden="true" />
+            <Icon class="icon" :icon="icons.soundcloud" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -82,10 +82,10 @@ const playback = computed(() =>
 .audio-toast {
   display: flex;
   align-items: center;
-  overflow: hidden;
   gap: var(--cds-spacing-03, 0.5rem);
   height: 3rem;
   width: 3rem;
+  overflow: hidden;
   border: 1px solid var(--cds-border-subtle);
   background: color-mix(in srgb, var(--cds-background) 50%, transparent);
   background-blend-mode: multiply;
@@ -113,15 +113,15 @@ const playback = computed(() =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 0;
-  font-size: 1.25rem;
-  color: var(--cds-text-on-color);
-  background-color: var(--cds-button-primary);
-  cursor: pointer;
+  flex-shrink: 0;
   width: 3rem;
   min-width: 3rem;
   height: 3rem;
-  flex-shrink: 0;
+  border: 0;
+  background-color: var(--cds-button-primary);
+  font-size: 1.25rem;
+  color: var(--cds-text-on-color);
+  cursor: pointer;
   box-shadow: 0 2px 6px var(--cds-shadow);
 
   &:hover {
@@ -138,12 +138,11 @@ const playback = computed(() =>
   display: flex;
   align-items: center;
   gap: var(--cds-spacing-03, 0.5rem);
-  color: var(--arasaka-red);
 }
 
 .audio-toast-content {
-  min-width: 0;
   flex: 1;
+  min-width: 0;
   opacity: 0;
   transform: translateX(-0.25rem);
   transition:
@@ -172,8 +171,8 @@ const playback = computed(() =>
   transition: opacity 0.3s ease;
 
   &:hover {
-    opacity: 1;
     color: var(--hud-cyan);
+    opacity: 1;
     transform: translateY(-3px);
     /* Chromatic aberration: blue ghost shifted left, red ghost shifted right */
     filter: drop-shadow(-0.5rem 0 0.05rem var(--color-ghost-blue)) /* 左：青 */

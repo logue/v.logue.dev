@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { onUnmounted, shallowRef } from 'vue';
 
+import { Icon } from '@iconify/vue';
+
 import { fetchAsset } from '@/services/assetLoader';
 import { grantAccess, initAudio, skipAudio } from '@/stores/audio';
+
+import type { IconifyIcon } from '@iconify/types';
 
 /** シャッターが開くアニメーションの長さ (ms)。CSS の transition と揃えること。 / Shutter animation length (ms). Keep in sync with the CSS transition. */
 const OPENING_DURATION = 800;
 
-const { audio } = defineProps<{
+const { audio, icon } = defineProps<{
   /** アセットサーバー上のオーディオファイルパス / Audio file path on the asset server */
   audio: string;
+  /** ACCESS ボタンのアイコン。ビルド時に Astro 側で取り出して渡す。 / ACCESS button icon, extracted at build time by Astro. */
+  icon: IconifyIcon;
 }>();
 
 /** カバーを表示しているか。Astro のアイランドには親がいないので自分で消える。 / Whether the cover is shown. Islands have no parent, so it removes itself. */
@@ -43,13 +49,13 @@ const handleAccess = () => {
 </script>
 
 <template>
-  <aside v-if="visible" :class="{ 'is-opening': isOpening }" class="page-cover">
+  <aside v-if="visible" class="page-cover" :class="{ 'is-opening': isOpening }">
     <div class="shutter-panel">
       <div class="upper-triangle">
-        <div class="grid-background"></div>
+        <div class="grid-background" />
       </div>
       <div class="lower-triangle">
-        <div class="grid-background"></div>
+        <div class="grid-background" />
       </div>
       <!-- アニメーションは、左右に裂ける感じで。 -->
     </div>
@@ -57,7 +63,18 @@ const handleAccess = () => {
     <div class="cover-content">
       <!-- ここで、ユーザーは ACCESS する。 -->
       <!-- The user grants ACCESS here. -->
-      <cds-button kind="danger-ghost" size="2xl" @click="handleAccess">[ ACCESS ]</cds-button>
+      <cds-button
+        type="button"
+        danger-description="Remember... all I'm offering is the truth. Nothing more. (audio will play)"
+        isexpressive=""
+        kind="danger-tertiary"
+        size="lg"
+        @click="handleAccess"
+      >
+        ACCESS
+        <!-- eslint-disable-next-line vue/no-deprecated-slot-attribute -- This is a Web Components slot, not a Vue slot. -->
+        <Icon slot="icon" :icon="icon" />
+      </cds-button>
     </div>
   </aside>
 </template>

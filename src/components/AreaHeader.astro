@@ -22,7 +22,12 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
   </cds-header-name>
   <cds-header-nav menu-bar-label=".ELF_LOADED">
     {links.map(link => (
-      <cds-header-nav-item href={link.url} is-active={link.url === current ? '' : undefined}>
+      <cds-header-nav-item
+        href={link.url}
+        is-active={link.url === current ? '' : undefined}
+        disabled={link.url ? undefined : ''}
+        inert={link.url ? undefined : ''}
+      >
         {link.name}
       </cds-header-nav-item>
     ))}
@@ -40,7 +45,12 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
   <cds-header-panel id="nav-switcher-panel" aria-label="Menu">
     <cds-switcher aria-label="Menu">
       {links.map(link => (
-        <cds-switcher-item href={link.url} selected={link.url === current ? '' : undefined}>
+        <cds-switcher-item
+          href={link.url}
+          selected={link.url === current ? '' : undefined}
+          disabled={link.url ? undefined : ''}
+          inert={link.url ? undefined : ''}
+        >
           {link.name}
         </cds-switcher-item>
       ))}
@@ -98,6 +108,13 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
   cds-header-nav-item::part(link):hover {
     color: var(--color-red);
     text-shadow: 0 0 8px var(--color-red);
+  }
+
+  // Carbon のこれらの要素は disabled に対応していないので、見た目はここで、操作の無効化は inert で行う。
+  // These Carbon elements don't support disabled: style it here, and let inert block interaction.
+  cds-header-nav-item[disabled]::part(link),
+  cds-switcher-item[disabled]::part(link) {
+    color: var(--cds-text-disabled);
   }
 
   // Iconify の path は currentColor 指定なので、Carbon が svg に付ける色を引き継がせる。

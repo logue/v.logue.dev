@@ -147,6 +147,8 @@ onMounted(async () => {
   <!-- ここには、自分のアバターが表示される。 -->
   <!-- This is where my avatar is displayed. -->
   <VrmCanvas
+    class="avatar-canvas"
+    width="min(100%, 56.25vh)"
     :model-data="modelData"
     :animation-data="animationData"
     :camera-options="{ fov: 15, near: 0.1, far: 20 }"
@@ -155,8 +157,6 @@ onMounted(async () => {
     :ambient-light="{ color: '#f8f9fa', intensity: 1.2 }"
     :render="glitch.render"
     :expressions="expressions"
-    class="avatar-canvas"
-    width="min(100%, 56.25vh)"
     bg-transparent
     @renderer:ready="glitch.onReady"
     @resize="glitch.onResize"

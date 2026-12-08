@@ -7,12 +7,12 @@ import { $accessGranted } from '@/stores/audio';
  * 時刻を巻き戻す周期 (秒)。精度落ちを防ぐ。シェーダー内の周期 (3 と 10) の倍数にする。
  * Time wrap (seconds) to keep precision; a multiple of the shader's periods (3 and 10).
  */
-const TIME_WRAP = 400;
+const TIME_WRAP = 300;
 /** 単語の間隔と表示時間 (ms) / Interval and display time of words (ms) */
-const WORD_INTERVAL = [4000, 10000] as const;
-const WORD_DURATION = 100;
+const WORD_INTERVAL = [1000, 5000] as const;
+const WORD_DURATION = 500;
 /** 単語の文字サイズ (CSS px) / Word font size (CSS px) */
-const WORD_FONT_SIZE = 7;
+const WORD_FONT_SIZE = 16;
 /** 毎フレーム描くので、高 DPI でも等倍で描く / Drawn every frame, so render at 1x even on high-DPI screens */
 const MAX_PIXEL_RATIO = 1;
 
@@ -133,14 +133,16 @@ export async function startGlitchBackground(
     const size = WORD_FONT_SIZE * pixelRatio();
     context.font = `${size}px ${font}`;
     label.width = Math.ceil(context.measureText(word).width + size * 1.5);
-    label.height = Math.ceil(size * 2);
+    label.height = Math.ceil(size * 1.5);
     // サイズを変えると状態が初期化される / Resizing resets the context state
     context.font = `${size}px ${font}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillStyle = '#000';
+    // 色はクールグレー / Color is cool gray
+    // https://www.ibm.com/design/language/color/#grays
+    context.fillStyle = '#121619';
     context.fillRect(0, 0, label.width, label.height);
-    context.fillStyle = '#fff';
+    context.fillStyle = '#f2f4f8';
     context.fillText(word, label.width / 2, label.height / 2);
 
     gl.activeTexture(gl.TEXTURE1);

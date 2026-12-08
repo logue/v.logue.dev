@@ -14,6 +14,16 @@
     "type": "git",
     "url": "https://github.com/logue/v.logue.dev.git"
   },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/logue"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/logue"
+    }
+  ],
   "type": "module",
   "scripts": {
     "dev": "astro dev --open",
@@ -21,6 +31,7 @@
     "dev:wrangler": "astro build && wrangler pages dev dist",
     "lint": "run-s lint:*",
     "lint:check": "vize lint --type-aware",
+    "lint:annealer": "anyl --write 'src/**/*'",
     "lint:oxlint": "vp lint --fix",
     "lint:oxfmt": "vp fmt",
     "build": "run-s type-check build-only",
@@ -49,10 +60,10 @@
     "vue-vrm": "^0.4.0"
   },
   "devDependencies": {
-    "@astrojs/compiler-rs": "^0.5.3",
+    "@astrojs/compiler-rs": "^0.6.0",
     "@astrojs/ts-content-mapper": "^0.2.0",
     "@carbon/colors": "^11.63.0",
-    "@cloudflare/workers-types": "^5.20261203.1",
+    "@cloudflare/workers-types": "^5.20261207.1",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@iconify-json/carbon": "^1.2.30",
     "@iconify-json/simple-icons": "^1.2.106",
@@ -62,6 +73,7 @@
     "@tsconfig/node-lts": "^26.0.1",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
+    "annealer": "^0.3.0",
     "astro-icon": "^1.2.0",
     "eslint-plugin-security": "^4.2.1",
     "iconify-icon": "^3.0.5",
@@ -75,7 +87,7 @@
     "vite-plugin-glsl": "^1.6.4",
     "vite-plugin-javascript-obfuscator": "^3.1.0",
     "vite-plus": "catalog:",
-    "vize": "^0.859.0",
+    "vize": "^0.864.0",
     "wrangler": "^4.171.1",
     "yaml": "^2.9.1"
   },
