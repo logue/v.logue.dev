@@ -36,7 +36,7 @@
   url: https://gitlab.com/logue
   icon: simple-icons:gitlab
 - name: Qiita
-  url: https://qiita.com/logue256
+  url: https://qiita.com/logue
   icon: simple-icons:qiita
 - 
   # 一時期使っていたがAIが教えてくれるので最近さっぱり更新してない（ｗ --- IGNORE ---
@@ -168,7 +168,7 @@
   url: https://www.pixiv.net/users/256
   icon: simple-icons:pixiv
 - 
-  # とりあえず作ってあるBoothのショップ。ubuiquityとは遍在性という意味。 --- IGNORE ---
+  # とりあえず作ってあるBoothのショップ。ubiquityとは遍在性という意味。 --- IGNORE ---
   # A Booth shop that I made for the time being. Ubiquity means omnipresence. --- IGNORE ---
   name: Booth
   url: https://ubiquity.booth.pm
