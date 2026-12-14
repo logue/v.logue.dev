@@ -82,6 +82,7 @@ If this file conflicts with executable configuration, follow the configuration a
 - Vue: <https://vuejs.org/llms-full.txt>
 - Astro: <https://docs.astro.build/llms.txt>
 - Oxc (Oxlint / Oxfmt): <https://oxc.rs/llms.txt>
+- Annealer: <https://logue.dev/annealer/llms.txt>
 
 ## Repository hygiene
 

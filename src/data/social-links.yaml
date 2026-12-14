@@ -35,9 +35,18 @@
   name: GitLab
   url: https://gitlab.com/logue
   icon: simple-icons:gitlab
-- name: Qiita
+- 
+  # 定期的に本質をついたなにかを書いているが、刺さってないようだ。 --- IGNORE ---
+  # I regularly write something that hits the essence, but it doesn't seem to resonate. --- IGNORE ---
+  name: Qiita
   url: https://qiita.com/logue
   icon: simple-icons:qiita
+- 
+  # 元々、不動産を決めるうえでの記事を１度だけ書いたが、最近は他の用途でも使用しようと考えているところ。 --- IGNORE ---
+  # Originally, I wrote an article once for deciding on real estate, but recently I've been thinking about using it for other purposes as well. --- IGNORE ---
+  name: note
+  url: https://note.com/logue256
+  icon: simple-icons:note
 - 
   # 一時期使っていたがAIが教えてくれるので最近さっぱり更新してない（ｗ --- IGNORE ---
   # I used to use it for a while, but I haven't updated it much recently since AI can teach me (lol) --- IGNORE ---
@@ -86,7 +95,10 @@
   name: Crate.io
   url: https://crates.io/users/logue
   icon: simple-icons:rust
-- name: Docker Hub
+- 
+  # 最近はDocker composeで済ませることが多く自分でDockerfileを作る必要がなくなってしまった。 --- IGNORE ---
+  # Recently, I often use Docker Compose, so I no longer need to create Dockerfiles myself. --- IGNORE ---
+  name: Docker Hub
   url: https://hub.docker.com/u/logue
   icon: simple-icons:docker
 - 
@@ -122,7 +134,10 @@
   name: Niconico
   url: https://www.nicovideo.jp/user/239946
   icon: simple-icons:niconico
-- name: Twitch
+- 
+  # 試験的にアカウント登録したが、結局配信はやらずじまい --- IGNORE ---
+  # I registered an account experimentally, but in the end, I never streamed --- IGNORE
+  name: Twitch
   url: https://twitch.tv/logue256
   icon: simple-icons:twitch
 - 
