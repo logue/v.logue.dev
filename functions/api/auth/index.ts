@@ -37,7 +37,7 @@ function randomUrlSafe(length: number): string {
 /**
  * GET /api/auth
  * VRoid Hub の OAuth 認可ページへリダイレクトする。
- * 初回セットアップ時に一度だけアクセスし、VROID_REFRESH_TOKEN を取得するために使用する。
+ * 初回セットアップ時に一度だけアクセスし、リフレッシュトークンを KV に保存するために使用する。
  * PKCE (S256) + state を使って CSRF 対策を行う。
  */
 export const onRequestGet: PagesFunction<Env> = async context => {

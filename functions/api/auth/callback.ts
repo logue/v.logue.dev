@@ -35,12 +35,41 @@ const parseCloudflareBlock = (body: string): { blocked: boolean; rayId?: string 
 };
 
 /**
+ * トークン応答から、外に見せてよいエラー情報だけを取り出す。
+ * 本文にはトークンが入りうるので、そのまま返さない。JSON の解析エラーの文言も本文の断片を含むので使わない。
+ * Pick only the error fields that are safe to expose from a token response.
+ * The body may hold tokens, so never return it as is. JSON parse errors quote the body too, so drop them.
+ */
+const toSafeOAuthError = (body: string): { error?: string; error_description?: string } => {
+  try {
+    const data = JSON.parse(body) as { error?: unknown; error_description?: unknown } | null;
+    return {
+      error: typeof data?.error === 'string' ? data.error : undefined,
+      error_description:
+        typeof data?.error_description === 'string' ? data.error_description : undefined
+    };
+  } catch {
+    return {};
+  }
+};
+
+/**
  * GET /api/auth/callback
  * VRoid Hub から認可コードを受け取り、アクセストークンとリフレッシュトークンに交換する。
- * 取得した refresh_token を .dev.vars や環境変数の VROID_REFRESH_TOKEN に手動で設定する。
+ * 取得した refresh_token は KV（TOKEN_STORE）に保存する。画面にもログにも出さない。
+ * The refresh_token is stored in KV (TOKEN_STORE); it is never shown or logged.
  */
 export const onRequestGet: PagesFunction<Env> = async context => {
   const { env, request } = context;
+
+  // トークンは画面に出さないので、保存先が無いと失われる。認可コードを使う前に確かめる。
+  // The token is never shown, so it would be lost without a store. Check before spending the code.
+  if (!env.TOKEN_STORE) {
+    return new Response('❌ TOKEN_STORE (KV) is not bound. The token cannot be saved.', {
+      status: 500,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
 
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
@@ -145,7 +174,7 @@ export const onRequestGet: PagesFunction<Env> = async context => {
     }
 
     return new Response(
-      `❌ Token exchange failed with upstream status ${tokenRes.status}.\nContent-Type: ${contentType}\nBody:\n${rawTokenBody}`,
+      `❌ Token exchange failed with upstream status ${tokenRes.status}.\nContent-Type: ${contentType}\n${JSON.stringify(toSafeOAuthError(rawTokenBody))}`,
       {
         status: 400,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
@@ -165,7 +194,7 @@ export const onRequestGet: PagesFunction<Env> = async context => {
     }
 
     return new Response(
-      `❌ Token exchange returned non-JSON response.\nContent-Type: ${contentType}\nBody:\n${rawTokenBody}`,
+      `❌ Token exchange returned non-JSON response.\nContent-Type: ${contentType}`,
       {
         status: 400,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
@@ -176,9 +205,16 @@ export const onRequestGet: PagesFunction<Env> = async context => {
   let tokenData: VroidTokenResponse;
   try {
     tokenData = JSON.parse(rawTokenBody) as VroidTokenResponse;
-  } catch (err) {
+  } catch {
+    return new Response('❌ Token exchange returned invalid JSON.', {
+      status: 400,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+
+  if (!tokenData.refresh_token) {
     return new Response(
-      `❌ Token exchange JSON parse failed: ${toErrorMessage(err)}\nBody:\n${rawTokenBody}`,
+      `❌ Token exchange failed: no refresh_token in response.\n${JSON.stringify(toSafeOAuthError(rawTokenBody))}`,
       {
         status: 400,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
@@ -186,25 +222,14 @@ export const onRequestGet: PagesFunction<Env> = async context => {
     );
   }
 
-  if (!tokenData.refresh_token) {
-    return new Response(`❌ Token exchange failed:\n${JSON.stringify(tokenData, null, 2)}`, {
-      status: 400,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    });
-  }
-
   // KV にリフレッシュトークンを保存（以降の自動ローテーションに使用）
   // Store the refresh token in KV for future automatic rotation
-  if (env.TOKEN_STORE) {
-    await env.TOKEN_STORE.put('vroid_refresh_token', tokenData.refresh_token);
-  }
+  await env.TOKEN_STORE.put('vroid_refresh_token', tokenData.refresh_token);
 
   console.log('[auth/callback] refresh token stored successfully.');
 
   const successText =
-    '✅ Authorization successful.\n' +
-    'The refresh_token has been saved to the KV store.\n\n' +
-    `VROID_REFRESH_TOKEN=${tokenData.refresh_token}`;
+    '✅ Authorization successful.\nThe refresh_token has been saved to the KV store.';
 
   return new Response(successText, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' }

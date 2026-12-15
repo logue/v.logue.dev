@@ -34,6 +34,25 @@ const parseCloudflareBlock = (body: string): { blocked: boolean; rayId?: string 
   return { blocked: true, rayId: rayMatch?.[1] };
 };
 
+/**
+ * トークン応答から、外に見せてよいエラー情報だけを取り出す。
+ * 本文にはトークンが入りうるので、そのまま返さない。JSON の解析エラーの文言も本文の断片を含むので使わない。
+ * Pick only the error fields that are safe to expose from a token response.
+ * The body may hold tokens, so never return it as is. JSON parse errors quote the body too, so drop them.
+ */
+const toSafeOAuthError = (body: string): { error?: string; error_description?: string } => {
+  try {
+    const data = JSON.parse(body) as { error?: unknown; error_description?: unknown } | null;
+    return {
+      error: typeof data?.error === 'string' ? data.error : undefined,
+      error_description:
+        typeof data?.error_description === 'string' ? data.error_description : undefined
+    };
+  } catch {
+    return {};
+  }
+};
+
 const readJsonSafely = async (res: Response) => {
   const body = await res.text();
   const contentType = res.headers.get('Content-Type') ?? '';
@@ -167,7 +186,7 @@ export const onRequest: PagesFunction<Env> = async context => {
         detail: {
           status: tokenRes.status,
           contentType: tokenParsed.contentType,
-          body: tokenParsed.body
+          ...toSafeOAuthError(tokenParsed.body)
         }
       }),
       {
@@ -181,11 +200,7 @@ export const onRequest: PagesFunction<Env> = async context => {
     return new Response(
       JSON.stringify({
         error: '❌ Token refresh returned invalid JSON',
-        detail: {
-          contentType: tokenParsed.contentType,
-          body: tokenParsed.body,
-          parseError: tokenParsed.parseError
-        }
+        detail: { contentType: tokenParsed.contentType }
       }),
       {
         status: 502,
@@ -201,10 +216,16 @@ export const onRequest: PagesFunction<Env> = async context => {
     // 本文には refresh_token が入っていることがあるので、ログには出さない。
     // The body may contain a refresh_token, so never log it.
     console.error('Token refresh failed: no access_token in response, status:', tokenRes.status);
-    return new Response(JSON.stringify({ error: '❌ Token refresh failed', detail: tokenData }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    return new Response(
+      JSON.stringify({
+        error: '❌ Token refresh failed',
+        detail: toSafeOAuthError(tokenParsed.body)
+      }),
+      {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      }
+    );
   }
 
   // 新しい refresh_token が返ってきた場合は KV に保存（トークンローテーション対応）
