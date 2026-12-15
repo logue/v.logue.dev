@@ -8,6 +8,7 @@ import LayerElfCode from '@/components/islands/LayerElfCode.vue';
 import PageCover from '@/components/islands/PageCover.vue';
 import LayerGlitch from '@/components/LayerGlitch.astro';
 import LayerScanline from '@/components/LayerScanline.astro';
+import NoScriptNotice from '@/components/NoScriptNotice.astro';
 import schemaData from '@/data/website-schema.json';
 import { iconData } from '@/services/icons';
 
@@ -82,6 +83,7 @@ const audioIcons = {
     <!-- 全ページ共通のカバー。ACCESS を押すとアセットの読み込みが始まる。 --IGNORE -->
     <!-- App-wide cover. Pressing ACCESS starts loading the assets. --IGNORE -->
     <PageCover client:load audio="speaking anything ya (loop 2).ogg" icon={accessIcon} />
+    <NoScriptNotice />
 
     <LayerGlitch />
     <LayerElfCode client:only="vue" />
@@ -102,6 +104,12 @@ const audioIcons = {
     <!-- オーディオトーストは全ページ共通で表示。 --IGNORE -->
     <!-- Audio toast is displayed across all pages. --IGNORE -->
     <AudioToast client:idle icons={audioIcons} />
+    <script>
+      // アイランドが使う要素。SSR で HTMLElement が要らないよう、アイランドではなくここで読み込む。
+      // Elements used by the islands; imported here rather than in the islands so SSR never needs HTMLElement.
+      import '@carbon/web-components/es/components/button/button.js';
+      import '@carbon/web-components/es/components/link/link.js';
+    </script>
     <script is:inline>
       console.warn(
         `%c[SYSTEM_MESSAGE] "Were you able to reach the source? Mr. Anderson."%cソースにはたどり着けたかね？アンダーソンくん。`,

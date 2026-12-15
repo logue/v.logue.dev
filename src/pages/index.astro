@@ -16,9 +16,9 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
 ---
 
 <ShellLayout>
-  <div class="hero cds--col-span-100 text-center">
-    <h1 class="glitch-text display">LOGUE.DEV</h1>
-    <p class="lead">
+  <div class="hero cds--col-span-100">
+    <h1 class="hero__title">LOGUE.DEV</h1>
+    <p class="hero__lead">
       EXPERIENCE-DRIVEN INVERSION:
       <br />
       REVERSE-ENGINEERING THE STACK TO MANIFEST THE IDEAL UX.
@@ -76,7 +76,7 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
     <!-- Probably not many people would be interested in clicking and checking them all out, though. --- IGNORE -->
   </nav>
 
-  <p class="seekers cds--col-span-100 text-center">
+  <p class="seekers cds--col-span-100">
     DOCUMENTED SOURCE AVAILABLE FOR SEEKERS
     <!-- しょうがない。これはたどり着けない人のためのヒントだ。--- IGNORE -->
     <!-- It can't be helped. This is a hint for those who can't reach it. --- IGNORE -->
@@ -84,11 +84,22 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
 </ShellLayout>
 
 <style lang="scss">
+  @use '@carbon/styles/scss/spacing' as *;
+  @use '@carbon/styles/scss/type';
+
   .hero {
-    color: var(--color-green);
-    margin-block-end: var(--cds-spacing-03, 0.5rem);
+    margin-block-end: $spacing-03;
+    text-align: center;
   }
-  .lead {
+
+  .hero__title {
+    @include type.type-style('display-04', true);
+    font-family: var(--font-lubri), sans-serif;
+    color: var(--color-green);
+  }
+
+  .hero__lead {
+    @include type.type-style('body-02');
     color: var(--color-cyan);
   }
 
@@ -97,23 +108,24 @@ const accomplishments = byId(await getCollection('achievements')).map(entry => e
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-block: var(--cds-spacing-09, 3rem);
+    margin-block: $spacing-09;
   }
 
   .social {
-    margin-block: var(--cds-spacing-07, 2rem);
+    margin-block: $spacing-07;
   }
 
   .seekers {
+    @include type.type-style('body-01');
+    text-align: center;
     color: var(--color-cyan);
     opacity: 0.75;
   }
 
   /** タイトルのマウスホバー時のグリッチエフェクト */
   /** Glitch effect on title hover */
-  .glitch-text:hover {
+  .hero__title:hover {
     animation: glitch-anim 0.3s infinite;
-    color: var(--color-green);
     text-shadow:
       2px 0 var(--color-red),
       -2px 0 var(--color-cyan);

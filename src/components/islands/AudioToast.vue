@@ -28,168 +28,115 @@ const playback = computed(() =>
 </script>
 
 <template>
-  <div class="audio-toast-container">
-    <section class="audio-toast" aria-label="Audio controls">
-      <button
-        class="audio-control"
-        :title="playback.title"
-        type="button"
-        :aria-label="playback.title"
-        @click="toggleAudio()"
+  <section class="audio-toast" aria-label="Audio controls">
+    <cds-button
+      kind="primary"
+      size="lg"
+      tooltip-alignment="start"
+      tooltip-position="top"
+      :tooltip-text="playback.title"
+      @click="toggleAudio()"
+    >
+      <!-- eslint-disable-next-line vue/no-deprecated-slot-attribute -- This is a Web Components slot, not a Vue slot. -->
+      <Icon slot="icon" :icon="playback.icon" aria-hidden="true" />
+    </cds-button>
+    <div class="audio-toast__details">
+      <p class="audio-toast__status">
+        <Icon :icon="icons.note" aria-hidden="true" />
+        {{ playback.status }}
+      </p>
+      <!-- 曲名がハードコーディングされているのは、自分が作曲者だからなのだ。-->
+      <!-- The music title is hardcoded because I'm the composer. -->
+      <cds-link
+        href="https://soundcloud.com/logue256/sets/bgm?si=5a4a228532a24e8c8ad96140f3d120b2&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
+        target="_blank"
+        rel="noopener noreferrer"
+        @click="pauseAudio()"
       >
-        <Icon class="icon" :icon="playback.icon" aria-hidden="true" />
-      </button>
-      <div class="audio-toast-content">
-        <div class="audio-toast-header">
-          <Icon class="icon" :icon="icons.note" aria-hidden="true" />
-          <strong class="audio-toast-state">{{ playback.status }}</strong>
-        </div>
-        <div class="audio-toast-body">
-          <!-- 曲名がハードコーディングされているのは、自分が作曲者だからなのだ。-->
-          <!-- The music title is hardcoded because I'm the composer. -->
-          <span class="audio-toast-title">speaking anything ya</span>
-          <a
-            class="soundcloud-link"
-            href="https://soundcloud.com/logue256/sets/bgm?si=5a4a228532a24e8c8ad96140f3d120b2&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="SoundCloud"
-            @click="pauseAudio()"
-          >
-            <Icon class="icon" :icon="icons.soundcloud" aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-    </section>
-  </div>
+        speaking anything ya
+        <!-- eslint-disable-next-line vue/no-deprecated-slot-attribute -- This is a Web Components slot, not a Vue slot. -->
+        <Icon slot="icon" :icon="icons.soundcloud" aria-label="SoundCloud" />
+      </cds-link>
+    </div>
+  </section>
   <!-- 音楽が再生されっぱなしなのは問題なので、再生/一時停止制御を実装。AudioManager の isPlaying で状態を追跡。 -->
   <!-- Since having music play indefinitely can be an issue, I've implemented play/pause controls. The AudioManager's isPlaying tracks the state. -->
 </template>
 
 <style scoped lang="scss">
-.audio-toast-container {
-  position: fixed;
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  z-index: 8000;
-  padding: var(--cds-spacing-05, 1rem);
-}
+@use '@carbon/styles/scss/motion';
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/type';
+@use '@/styles/effects';
 
-.icon {
-  display: inline-flex;
-}
+$details-width: 16rem;
 
 .audio-toast {
+  position: fixed;
+  inset-block-end: $spacing-05;
+  inset-inline-start: $spacing-05;
+  // UI シェルと同じ高さ / Same level as the UI shell
+  z-index: 8000;
   display: flex;
-  align-items: center;
-  gap: var(--cds-spacing-03, 0.5rem);
-  height: 3rem;
-  width: 3rem;
-  overflow: hidden;
   border: 1px solid var(--cds-border-subtle);
-  background: color-mix(in srgb, var(--cds-background) 50%, transparent);
-  background-blend-mode: multiply;
+  background-color: color-mix(in srgb, var(--cds-background) 50%, transparent);
   box-shadow: 0 2px 6px var(--cds-shadow);
   backdrop-filter: blur(6px);
-  transition:
-    width 0.24s ease,
-    background-color 0.24s ease;
+}
 
-  // 普段はボタンだけ。必要になった時だけ情報を見せる。たぶん誰も本文は読んでない。
-  // Only the button by default. Show details only when needed. Nobody reads the body anyway.
-  &:hover,
-  &:focus-within {
-    width: min(22rem, calc(100vw - 2rem));
-    background: color-mix(in srgb, var(--cds-background) 50%, transparent);
-    background-blend-mode: multiply;
+// 普段はボタンだけ。必要になった時だけ情報を見せる。たぶん誰も本文は読んでない。
+// Only the button by default. Show details only when needed. Nobody reads the body anyway.
+// はみ出しを隠すのはここだけ。外側で隠すとボタンのツールチップまで切れる。
+// Clip overflow here only; clipping the outer box would cut off the button's tooltip.
+.audio-toast__details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    width motion.$duration-moderate-02 motion.motion(standard, productive),
+    opacity motion.$duration-moderate-02 motion.motion(standard, productive);
+
+  > * {
+    margin-inline: $spacing-05;
   }
 }
 
-.audio-toast-state {
+.audio-toast:is(:hover, :focus-within) .audio-toast__details {
+  width: $details-width;
+  opacity: 1;
+}
+
+.audio-toast__status {
+  @include type.type-style('label-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
   color: var(--color-red);
 }
 
-.audio-control {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 3rem;
-  min-width: 3rem;
-  height: 3rem;
-  border: 0;
-  background-color: var(--cds-button-primary);
-  font-size: 1.25rem;
-  color: var(--cds-text-on-color);
-  cursor: pointer;
-  box-shadow: 0 2px 6px var(--cds-shadow);
-
-  &:hover {
-    background-color: var(--cds-button-primary-hover);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--cds-focus);
-    outline-offset: 2px;
-  }
+cds-link > svg {
+  color: var(--color-soundcloud);
 }
 
-.audio-toast-header {
-  display: flex;
-  align-items: center;
-  gap: var(--cds-spacing-03, 0.5rem);
+cds-link:hover > svg {
+  @include effects.chromatic-aberration;
 }
 
-.audio-toast-content {
-  flex: 1;
-  min-width: 0;
-  opacity: 0;
-  transform: translateX(-0.25rem);
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
-}
-
-.audio-toast:hover .audio-toast-content,
-.audio-toast:focus-within .audio-toast-content {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.audio-toast-body {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--cds-text-primary);
-  white-space: nowrap;
-}
-
-.soundcloud-link {
-  margin-inline-start: var(--cds-spacing-03, 0.5rem);
-  // SoundCloud のブランドカラー（アクセント扱い） / SoundCloud brand color (as an accent)
-  color: #ff5500;
-  opacity: 0.8;
-  transition: opacity 0.3s ease;
-
-  &:hover {
-    color: var(--hud-cyan);
-    opacity: 1;
-    transform: translateY(-3px);
-    /* Chromatic aberration: blue ghost shifted left, red ghost shifted right */
-    filter: drop-shadow(-0.5rem 0 0.05rem var(--color-ghost-blue)) /* 左：青 */
-      drop-shadow(0.5rem 0 0.05rem var(--color-ghost-red)) /* 右：赤 */
-      drop-shadow(0 0 8px var(--hud-cyan));
-  }
-}
-
+// ホバーできない端末では常に開いておく / Always open on devices that can't hover
 @media (hover: none) {
-  .audio-toast {
-    width: min(22rem, calc(100vw - 2rem));
-    border-radius: 0.75rem;
-  }
-
-  .audio-toast-content {
+  .audio-toast__details {
+    width: $details-width;
     opacity: 1;
-    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-toast__details {
+    transition: none;
   }
 }
 </style>

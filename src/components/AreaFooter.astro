@@ -9,11 +9,12 @@
 <!-- The footer is meant to indicate that the system is stable. --- IGNORE -->
 
 <style lang="scss">
+  @use '@carbon/styles/scss/spacing' as *;
   @use '@carbon/styles/scss/type';
 
   .area-footer {
     @include type.type-style('label-01');
-    padding-block: var(--cds-spacing-05, 1rem);
+    padding-block: $spacing-05;
     text-align: center;
   }
 

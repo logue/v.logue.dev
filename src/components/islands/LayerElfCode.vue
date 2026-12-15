@@ -106,16 +106,16 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@carbon/styles/scss/spacing' as *;
+
 aside {
   position: fixed;
-  inset-block-start: 0;
+  // UI シェルのヘッダーの下から / Starts below the UI shell header
+  inset-block-start: $spacing-09;
   inset-inline: 0;
-  top: 3rem;
   z-index: 0;
-  // gray-500 (#adb5bd) は hard-light で背景を明るくするのに絶妙な輝度である。 --- IGNORE ---
-  // gray-500 (#adb5bd) has a perfect brightness for hard-light to brighten the background. --- IGNORE ---
-  // Carbon では Gray 100 テーマの $text-secondary（#c6c6c6）が近い。 --- IGNORE ---
-  // In Carbon, $text-secondary of the Gray 100 theme (#c6c6c6) is the closest. --- IGNORE ---
+  // $text-secondary は、hard-light で背景を明るくするのに絶妙な輝度である。 --- IGNORE ---
+  // $text-secondary has a perfect brightness for hard-light to brighten the background. --- IGNORE ---
   color: var(--cds-text-secondary);
 
   // ブレンドモードを hard-light にすることで、背景に応じて文字が明るくなったり暗くなったりするようにしてみた。 --- IGNORE ---
@@ -129,7 +129,7 @@ aside {
   pointer-events: none;
 
   pre {
-    margin: var(--cds-spacing-05, 1rem);
+    margin: $spacing-05;
     overflow: hidden;
     // OCRA フォントは、昔のコンピュータのターミナルを思わせる、レトロでサイバーパンクな雰囲気を出すために選んだ。 --- IGNORE ---
     // The OCRA font was chosen to give a retro, cyberpunk vibe reminiscent of old computer terminals. --- IGNORE ---

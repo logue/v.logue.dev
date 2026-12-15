@@ -13,37 +13,42 @@ interface Props {
 const { category, name, description, url } = Astro.props;
 ---
 
-<article class="achievement-card">
-  <h3 class="achievement-card__title font-lubri">{category}</h3>
-  <div class="achievement-card__label">
+<cds-tile class="achievement">
+  <h2 class="achievement__category">{category}</h2>
+  <p class="achievement__name">
     {url ? (
-      <a href={url} rel="noopener noreferrer" target="_blank">
+      <cds-link href={url} rel="noopener noreferrer" size="lg" target="_blank">
         {name}
-      </a>
+      </cds-link>
     ) : (
       name
     )}
-  </div>
-  {description && <div class="achievement-card__detail">{description}</div>}
-</article>
+  </p>
+  {description && <p class="achievement__description">{description}</p>}
+</cds-tile>
+
+<script>
+  import '@carbon/web-components/es/components/link/link.js';
+  import '@carbon/web-components/es/components/tile/tile.js';
+</script>
 
 <style lang="scss">
+  @use '@carbon/styles/scss/spacing' as *;
   @use '@carbon/styles/scss/type';
 
-  .achievement-card {
-    // 左だけアクセントカラーの罫線。背景は透かして下の演出を見せる。
-    // Accent-colored left rule only; the background stays clear to show the effects beneath.
+  // 左だけアクセントカラーの罫線。背景は透かして下の演出を見せる。
+  // Accent-colored left rule only; the background stays clear to show the effects beneath.
+  .achievement {
     height: 100%;
-    padding: var(--cds-spacing-05, 1rem);
-    border-inline-start: 0.25rem solid var(--color-cyan);
-    text-shadow: (0 1px 4px rgba(0, 0, 0, 0.85));
+    border-inline-start: $spacing-02 solid var(--color-cyan);
+    background-color: transparent;
   }
 
-  .achievement-card__title {
+  .achievement__category {
     @include type.type-style('heading-03');
     font-family: var(--font-lubri), sans-serif;
     color: var(--cds-text-secondary);
-    margin-block-end: var(--cds-spacing-03, 0.5rem);
+    margin-block-end: $spacing-03;
 
     &::before {
       content: '[';
@@ -53,15 +58,11 @@ const { category, name, description, url } = Astro.props;
     }
   }
 
-  .achievement-card__label {
-    font-weight: 700;
-
-    a {
-      color: var(--cds-link-primary);
-    }
+  .achievement__name {
+    @include type.type-style('heading-02');
   }
 
-  .achievement-card__detail {
+  .achievement__description {
     @include type.type-style('label-01');
     color: var(--cds-text-secondary);
   }

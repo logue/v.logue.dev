@@ -80,7 +80,7 @@ const handleAccess = () => {
 </template>
 
 <style scoped lang="scss">
-@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/spacing' as *;
 
 .page-cover {
   position: fixed;
@@ -124,8 +124,7 @@ const handleAccess = () => {
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
   }
 
-  // グリッド背景。position/inset は Bootstrap utility (position-absolute inset-0) が担う。
-  // Grid background. position/inset handled by Bootstrap utilities on the element.
+  // グリッド背景。 / Grid background.
   .grid-background {
     position: absolute;
     inset: 0;
@@ -136,7 +135,7 @@ const handleAccess = () => {
         color-mix(in srgb, var(--grid-color) 25%, transparent) 1px,
         transparent 1px
       );
-    background-size: 3rem 3rem;
+    background-size: $spacing-09 $spacing-09;
     background-color: var(--cds-background);
     // fixed にすることで、シャッターが動いてもグリッドは「背景」に固定される。
     // By setting it to fixed, the grid stays "background" even as the shutters animate.
@@ -151,7 +150,6 @@ const handleAccess = () => {
   .cover-content {
     position: relative;
     z-index: 2;
-    text-align: center;
   }
 
   // 発火時：三角形をそれぞれの頂点方向へ飛ばす
@@ -180,7 +178,7 @@ const handleAccess = () => {
     transform: translate3D(0, 0, 0);
   }
   100% {
-    transform: translate3D(0, 3rem, 0);
+    transform: translate3D(0, $spacing-09, 0);
   }
 }
 </style>

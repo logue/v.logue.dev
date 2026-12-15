@@ -1,0 +1,56 @@
+---
+// JavaScript が無効なときだけ表示する。Web Components は動かないので、Carbon のトークンだけで組む。
+// Shown only when JavaScript is off. Web components can't run here, so it's built with Carbon tokens alone.
+---
+
+<noscript>
+  <section class="noscript-notice" aria-labelledby="noscript-title">
+    <h2 id="noscript-title" class="noscript-notice__title">
+      JAVASCRIPT_
+      <wbr />
+      NOT_FOUND
+    </h2>
+    <p>
+      So you disabled JavaScript to protect yourself from the truth. Admirable. Unfortunately, the
+      truth is written in JavaScript. Enable it and reload. If that's a problem, close your eyes,
+      shut your mouth, and live like a hermit.
+    </p>
+    <p lang="ja">
+      真実から身を守るために、JavaScriptを無効にしたのか。実に賢明だ。だが残念ながら、その真実はJavaScriptで書かれている。有効にして再読み込みしたまえ。それが嫌なら耳と目を閉じ、口を噤んで孤独に暮らせ。
+    </p>
+  </section>
+</noscript>
+
+<style lang="scss">
+  @use '@carbon/styles/scss/spacing' as *;
+  @use '@carbon/styles/scss/type';
+
+  // Carbon の通知（warning）に見た目を合わせる。 / Looks like a Carbon warning notification.
+  .noscript-notice {
+    position: fixed;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    // PageCover（9000）より前に出す。 / Above PageCover (9000).
+    z-index: 9001;
+    display: grid;
+    gap: $spacing-05;
+    box-sizing: border-box;
+    width: min(40rem, 100% - 2 * #{$spacing-05});
+    max-height: calc(100% - 2 * #{$spacing-05});
+    padding: $spacing-06;
+    overflow-y: auto;
+    border: 1px solid var(--cds-border-subtle);
+    border-inline-start: $spacing-02 solid var(--cds-support-warning);
+    background-color: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    transform: translate(-50%, -50%);
+    @include type.type-style('body-02');
+  }
+
+  .noscript-notice__title {
+    @include type.type-style('heading-04');
+    font-family: var(--font-ocra), monospace;
+    color: var(--cds-support-warning);
+    overflow-wrap: anywhere;
+  }
+</style>

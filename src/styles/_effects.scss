@@ -1,0 +1,14 @@
+/**
+ * 共通の演出。出力を持たないので、どこから @use しても CSS は増えない。
+ * Shared effects. Emits nothing by itself, so it is safe to @use anywhere.
+ */
+
+/**
+ * 色収差。左に青、右に赤の残像を出す。
+ * Chromatic aberration: blue ghost shifted left, red ghost shifted right.
+ */
+@mixin chromatic-aberration($offset: 0.5rem) {
+  filter: drop-shadow(-#{$offset} 0 0.05rem var(--color-ghost-blue))
+    drop-shadow(#{$offset} 0 0.05rem var(--color-ghost-red))
+    drop-shadow(0 0 0.5rem var(--color-ghost-blue));
+}

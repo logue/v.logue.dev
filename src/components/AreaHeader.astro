@@ -71,6 +71,8 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
 </script>
 
 <style lang="scss">
+  @use '@carbon/styles/scss/breakpoint';
+
   // 背景を 25% 透過させる（:host の指定より light DOM 側が優先される）。
   // Make the background 25% transparent (light DOM rules beat the :host rule).
   cds-header {
@@ -127,7 +129,7 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
   // 領域ごと消さないと、余白を取ってナビが右端に寄らない。
   // The header nav hides below 66rem (Carbon lg); show the switcher only then.
   // Hide the whole area, or it takes the free space and keeps the nav off the right edge.
-  @media (min-width: 66rem) {
+  @include breakpoint.breakpoint('lg') {
     .cds--header__global,
     cds-header-panel {
       display: none;

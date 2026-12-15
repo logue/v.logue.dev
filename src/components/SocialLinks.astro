@@ -11,7 +11,17 @@ const links = byId(await getCollection('socialLinks')).map(entry => entry.data);
 // Icons are rendered to SVG at build time; the icon sets never reach the client.
 // アイコンが無い項目は警告して出さない / Skip (with a warning) entries whose icon isn't available
 const items = links.flatMap(link => {
-  if (link.icon && hasIcon(link.icon)) return [{ ...link, svg: iconSvg(link.icon) }];
+  if (link.icon && hasIcon(link.icon)) {
+    // リンク名は SVG に持たせる（href 付きの cds-icon-button はツールチップの文言をリンク名にしない）。
+    // The SVG carries the link's name; with href, cds-icon-button doesn't use the tooltip text for it.
+    const svg = iconSvg(link.icon, {
+      slot: 'icon',
+      role: 'img',
+      'aria-hidden': 'false',
+      'aria-label': link.name
+    });
+    return [{ ...link, svg }];
+  }
   console.warn(`[SocialLinks] skipped ${link.name}: unknown icon ${link.icon ?? '(none)'}`);
   return [];
 });
@@ -20,68 +30,62 @@ const items = links.flatMap(link => {
 <ul class="social-links">
   {items.map(link => (
     <li>
-      <cds-tooltip align="top">
-        <a
-          aria-label={link.name}
-          class="cyber-icon-link"
-          href={link.url}
-          rel="noopener noreferrer"
-          target="_blank"
-          data-pause-audio
-        >
-          <Fragment set:html={link.svg} />
-        </a>
-        <cds-tooltip-content>{link.name}</cds-tooltip-content>
-      </cds-tooltip>
+      <cds-icon-button
+        align="top"
+        href={link.url}
+        kind="ghost"
+        link-role="link"
+        rel="noopener noreferrer"
+        size="lg"
+        target="_blank"
+        data-pause-audio
+      >
+        <Fragment set:html={link.svg} />
+        <span slot="tooltip-content">{link.name}</span>
+      </cds-icon-button>
     </li>
   ))}
 </ul>
-<!-- src/services/icons.ts で描いたアイコンに、Carbon のツールチップを組み合わせている。 --- IGNORE -->
-<!-- Icons rendered by src/services/icons.ts, combined with Carbon tooltips. --- IGNORE -->
+<!-- src/services/icons.ts で描いたアイコンに、Carbon のアイコンボタンに載せている。 --- IGNORE -->
+<!-- Icons rendered by src/services/icons.ts, placed in Carbon icon buttons. --- IGNORE -->
 
 <script>
-  import '@carbon/web-components/es/components/tooltip/index.js';
+  import '@carbon/web-components/es/components/icon-button/icon-button.js';
   import { pauseAudio } from '@/stores/audio';
 
   // 外部サイトに飛ぶときは BGM を止める / Pause the BGM when leaving for another site
-  for (const el of document.querySelectorAll<HTMLAnchorElement>('[data-pause-audio]')) {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-pause-audio]')) {
     el.addEventListener('click', () => void pauseAudio());
   }
 </script>
 
 <style lang="scss">
-  .social-links {
-    --icon-size: 1.75rem;
-    --gap: var(--cds-spacing-05, 1rem);
+  @use '@carbon/styles/scss/motion';
+  @use '@carbon/styles/scss/spacing' as *;
+  @use '@/styles/effects';
 
+  .social-links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--gap);
-    /* 1行あたり最大16個（アイコン16個 + 間隔15個分の幅） / At most 16 per row (16 icons + 15 gaps) */
-    max-width: calc(16 * var(--icon-size) + 15 * var(--gap));
-    margin: 0 auto;
-    padding: 0;
-    list-style: none;
+    // 1 行あたり最大 16 個（lg のボタンは 3rem） / At most 16 per row (lg buttons are 3rem wide)
+    max-width: 16 * $spacing-09;
+    margin-inline: auto;
   }
 
-  .cyber-icon-link {
-    display: inline-block;
-    font-size: var(--icon-size);
-    line-height: 1;
-    color: var(--cds-icon-primary);
-    opacity: 0.8;
-    transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  // SVG は set:html で入るのでスコープ外 / The SVG comes from set:html, so it is outside the scope
+  cds-icon-button :global(svg) {
+    width: $spacing-06;
+    height: $spacing-06;
+    transition:
+      color motion.$duration-moderate-01 motion.motion(standard, productive),
+      transform motion.$duration-moderate-01 motion.motion(standard, productive);
+  }
 
-    &:hover,
-    &:focus-visible {
-      opacity: 1;
-      color: var(--color-cyan);
-      transform: translateY(-3px);
-      /* Chromatic aberration: blue ghost shifted left, red ghost shifted right */
-      filter: drop-shadow(-0.5rem 0 0.05rem var(--color-ghost-blue))
-        drop-shadow(0.5rem 0 0.05rem var(--color-ghost-red))
-        drop-shadow(0 0 8px var(--color-ghost-blue));
-    }
+  // Iconify の path は currentColor 指定なので、color で色を変える / Iconify paths use currentColor
+  cds-icon-button:is(:hover, :focus-within) :global(svg) {
+    color: var(--color-cyan);
+    transform: translateY(-$spacing-01);
+    @include effects.chromatic-aberration;
   }
 </style>
