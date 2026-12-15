@@ -1,77 +1,110 @@
 # v.logue.dev — Project Guidelines
 
-Vue 3 + Vite + Cloudflare Pages/Workers ポートフォリオサイト。Three.js + @pixiv/three-vrm で VRM アバターを 3D 表示し、カスタム GLSL シェーダーやオーディオ連動エフェクトを持つ。
+Astro（静的出力）+ Vue 3 アイランドのポートフォリオサイト。Cloudflare Workers で配信する。VRM アバターの 3D 表示に、カスタム GLSL シェーダーと音楽連動のグリッチを重ねている。見た目は Carbon Design System（Gray 100 を Cool Gray に寄せたもの）。
+
+コマンドや設定ファイルの一覧は `AGENTS.md`、実際の値は各設定ファイルを正とする。
 
 ## Architecture
 
 ```
-src/               Vue 3 SPA
-  components/      レイアウト・エフェクト・3D キャンバス
-  composables/     Three.js シーン・VRM ロード・アセット・ドラッグ操作
-  pages/           ルートに対応するページ (IndexPage.vue のみ)
-  shader/          GLSL シェーダー (.glsl インポート)
-  styles/          Bootstrap 5 SCSS カスタマイズ + フォント定義
-functions/         Cloudflare Pages Functions (edge)
-  api/assets/      外部アセットのリバースプロキシ (CORS 回避)
-  api/vrm/         VRoid Hub から VRM モデル URL を取得
-  api/auth/        VRoid Hub OAuth 2.0 PKCE フロー
+src/
+  pages/               index.astro のみ（1 ページ構成）
+  layouts/             ShellLayout.astro（全ページ共通の枠）
+  components/          静的な部品（.astro）
+  components/islands/  クライアントで動く Vue アイランド（.vue）
+  composables/         アイランドから切り出したロジック
+  services/            アセット取得・音声解析・背景描画・アイコン
+  stores/              nanostores（アイランド間の状態共有）
+  data/                表示内容（YAML など）
+  schemas/             YAML 編集用の JSON Schema
+  shader/              GLSL シェーダー
+  styles/              Carbon の読み込みとアクセントカラー・フォント
+functions/             Cloudflare Worker
+  worker.ts            エントリー。/api/* を各ハンドラーに振り分ける
+  api/assets/          アセットサーバーのリバースプロキシ（CORS 回避）
+  api/vrm/             VRoid Hub から VRM の署名付き URL を取得
+  api/auth/            VRoid Hub の OAuth 2.0（PKCE）
 ```
 
-**デプロイ**: Cloudflare Pages。KV Namespace `TOKEN_STORE` にリフレッシュトークンを保存。
+`/api/*` 以外は `dist/` の静的ファイルがそのまま返る。SSR とアダプターは使わない。
+
+### 起動の流れ
+
+1. `PageCover.vue` がページを覆う。**ACCESS が押されるまでアセットは取得しない**（AudioContext の解放にユーザー操作が要るため）。
+2. 押されると `stores/audio.ts` の `$accessGranted` が立ち、音楽・VRM・モーションの取得が始まる。
+3. 揃ったらアバターがフェードインし、アニメーションと音楽が始まる。音楽が失敗してもアバターは出し、アバターが失敗しても音楽は鳴らす。
+
+### アバター表示
+
+VRM の描画には [vue-vrm](https://logue.dev/vue-vrm/) を使う。VRM の表示と VRMA モーションの再生を `<VrmCanvas>` ひとつで済ませられる Vue 3 コンポーネントで、Web Component としても使える。
+
+- シーン・カメラ・操作・アニメーションは vue-vrm に任せる。このリポジトリで three.js のシーンを組み直さない。
+- モデルとモーションは URL ではなく `ArrayBuffer` で渡す。ファイルの場所をソースに残さないための仕様なので、回避しない。
+- ポストエフェクトは `render` プロパティと `renderer:ready` などのイベントで挿し込む。実例は `useBeatGlitch.ts` と `AvatarCanvas.vue`。
+- モデルは VRoid Hub API（`/api/vrm/<ID>`）から取得する。`VITE_VROID_AVATAR_ID` が `.vrm` で終わる場合だけ、アセットサーバー（`/api/assets/*`）から取得する（`assetLoader.ts` の `fetchVrm`）。
 
 ## Build & Dev
 
 ```bash
-pnpm install           # 依存関係インストール
-pnpm dev               # Vite dev サーバー (SPA のみ)
-pnpm dev:wrangler      # Wrangler Pages dev (エッジ関数込み)
-pnpm build             # vue-tsc --build && vite build
-pnpm type-check        # インクリメンタル型チェック
-pnpm lint              # oxlint + ESLint + Prettier + Stylelint (全順実行)
-pnpm types             # Wrangler 型生成
+pnpm install         # 依存関係のインストール
+pnpm dev             # Astro の開発サーバー（/api は localhost:8788 に転送）
+pnpm dev:functions   # Worker を 8788 番で起動（事前に build が必要）
+pnpm dev:wrangler    # ビルドしてから Worker を起動
+pnpm build           # 型チェック + astro build
+pnpm type-check      # vize check（src/ と functions/）
+pnpm lint            # vize lint → annealer → Oxlint → Oxfmt
+pnpm run deploy      # ビルドして Cloudflare Workers にデプロイ
 ```
 
-テストフレームワークは未導入。
-
-## TypeScript Configs
-
-プロジェクトは **4 つの tsconfig** を持つ。目的外のファイルを含めないよう注意。
-
-| ファイル               | 対象                                                  |
-| ---------------------- | ----------------------------------------------------- |
-| `tsconfig.app.json`    | `src/` (Vue SPA)                                      |
-| `tsconfig.node.json`   | `vite.config.ts`, `eslint.config.ts` など Node ツール |
-| `tsconfig.worker.json` | `functions/` (Cloudflare edge runtime)                |
-| `tsconfig.json`        | 上記 3 つを参照するルート                             |
-
-- `tsconfig.app.json` は `noUncheckedIndexedAccess: true` — 配列・オブジェクトアクセスは型チェック強化済み。
-- `@/*` は `./src/*` へのエイリアス。
+- `cf build` / `cf deploy` を直接実行しない。Astro と判定されて Worker がビルドされない。理由は `wrangler.config.ts` を参照。
+- ESLint・Prettier・Stylelint・`vue-tsc` は使わない。
+- テストはまだない。書く場合は Vitest（`vp test`）を使い、外部通信はモックする。
 
 ## Conventions
 
-### Composables パターン
+### Astro と Vue
 
-ロジックは `src/composables/` に切り出す。Three.js のシーン管理 (`useThreeScene`)、VRM ロード (`useVrmLoader`)、アセット取得 (`useAssetLoader`)、ドラッグ操作 (`useDragRotation`) がモデルケース。戻り値は `ref` または destructure 可能なオブジェクト。
+- 動きの要らないものは `.astro`、クライアントで動くものだけ `components/islands/` の `.vue` にする。
+- three.js や `window` に触るものは SSR できないので `client:only="vue"` にする。
+- アイランドは別々の Vue アプリで、`provide` / `inject` も Pinia も共有できない。状態は nanostores で共有する。
+- Vue は `<script setup lang="ts">`。再利用するロジックは `composables/` に切り出す。
+- ファイル名は複数語にする（例: `AreaHeader.astro`）。内部モジュールは `../` ではなく `@/` で読み込む。
 
-### GLSL シェーダー
+### データとアイコン
 
-`src/shader/*.glsl` を Vite の asset import で直接取り込む。`vertexShader.glsl` はパススルー、`fragmentShader.glsl` がグリッチ・ノイズ・デジタル色エフェクトを実装。シェーダーコードはコメントで説明するが、あえて皮肉やシニカルなトーンを交えることもある。
-
-### Cloudflare Functions
-
-- `functions/api/assets/[[path]].ts` — パストラバーサル防止用の正規表現 `ALLOWED_FILE_RE` を維持すること。新拡張子を追加する場合は許可リストを更新。
-- `functions/api/vrm/[avatar_id].ts` — OAuth トークンリフレッシュロジックは `TOKEN_STORE` KV に依存。レスポンスを `response.json()` で直接パースせず、先にテキストを読み込んでから `JSON.parse` すること (HTML エラーページ対策)。
-- 環境変数: `VROID_APP_ID`, `VROID_CLIENT_SECRET`, `VROID_REFRESH_TOKEN` (wrangler secret で管理)。
-- `VROID_AVATAR_ID` は、拡張子（.vrm）を含んでいるときはアセットサーバー、含まないときは VRoid Hub API を呼び出す実装になっている。現在、VRoid Hub API 側の問題で、IPv6アドレスからのリクエストでアクセスできないので、暫定処置としてアセットサーバー経由で VRM ファイルを取得する実装にしている。将来的に VRoid Hub API が IPv6 に対応したら、直接 API を呼び出す実装に戻す予定。
+- 実績・ナビ・リンクは `src/data/*.yaml` を編集する。項目を増やすときは `content.config.ts` の Zod と `src/schemas/` の JSON Schema を両方直す。
+- アイコンは `services/icons.ts` でビルド時に取り出す。アイコンセットをクライアントに送らない。
 
 ### スタイル
 
-- `<style scoped lang="scss">` を使用。グローバルスタイルは `src/styles/` のみ。
-- Bootstrap 5 のカスタマイズは `src/styles/bootstrap.scss` で SCSS 変数を上書き。
+- 色は Carbon のトークン（`--cds-*`）を使う。例外は `src/styles/styles.scss` で定義したアクセントカラーとフォントだけ。
+- コンポーネント固有のスタイルは、そのファイルの `<style lang="scss">`（Vue では `scoped`）に書く。
+- Carbon の Web Components は要素ごとに読み込む。
 
-### コメントスタイル
+### TypeScript
 
-コード内のコメントは **日本語と英語を併記** し、**シニカルなトーン** で記述する。自明なことを真面目に説明するより、皮肉や諦念を交えた一言が好ましい。
+- `tsconfig.json` は `src/` と設定ファイル、`functions/tsconfig.json` は Worker 用。ブラウザと Worker の型を混ぜない。
+- `noUncheckedIndexedAccess` が有効。厳しさを緩めない。
+
+### Cloudflare Worker
+
+- ルートを増やすときは `functions/api/` にハンドラーを置き、`functions/worker.ts` の `routes` にも登録する。ファイルを置いただけでは動かない。
+- `api/assets/[[path]].ts` の `ALLOWED_FILE_RE` はパストラバーサル対策。外さず、拡張子を増やすときは許可リストに足す。
+- VRoid Hub のレスポンスは `response.json()` で直接読まない。HTML のエラーページが返ることがあるので、テキストで受けてから `JSON.parse` する。
+- VRoid Hub のリフレッシュトークンは使うたびに更新され、KV の `TOKEN_STORE` に保存される。`/api/vrm/<ID>` をテストでむやみに呼ばない。
+
+### 環境変数
+
+| 変数                                                                       | 用途         | 置き場所                                       |
+| -------------------------------------------------------------------------- | ------------ | ---------------------------------------------- |
+| `VITE_VROID_AVATAR_ID`, `VITE_DISABLE_DEVTOOLS`                            | クライアント | `.env`（ビルド時に埋め込まれ、公開される）     |
+| `ASSET_HOST`, `VROID_APP_ID`, `VROID_CLIENT_SECRET`, `VROID_REFRESH_TOKEN` | Worker       | `.dev.vars`（ローカル）、Worker のシークレット |
+
+Worker のシークレットは `cloudflare.config.ts` にも宣言する。`.env` と `.dev.vars` はコミットしない。
+
+### コメント
+
+**日本語と英語を併記**する。技術的な理由は簡潔に正確に書く。それ以外は **シニカルなトーン** で、皮肉や諦念を交えた一言が好ましい。
 
 ```ts
 // どうせ誰も読まないけど、一応説明しておく。
@@ -79,26 +112,22 @@ pnpm types             # Wrangler 型生成
 
 // 天才的な実装。触るな。壊れる。
 // Genius implementation. Don't touch. It will break.
-
-// なぜこうなったのか、未来の自分への謝罪。
-// An apology to my future self for why this happened.
 ```
-
-### パッケージマネージャー
-
-**pnpm のみ**。`npm` / `yarn` を使わない。`pnpm-workspace.yaml` でワークスペース定義。
 
 ## Key Dependencies
 
-| パッケージ                   | 用途                               |
-| ---------------------------- | ---------------------------------- |
-| `vue` 3 / `vue-router`       | SPA フレームワーク                 |
-| `three` + `@pixiv/three-vrm` | 3D レンダリング・VRM               |
-| `@pixiv/three-vrm-animation` | VRMA アニメーション                |
-| `fflate`                     | ZIP 解凍 (ブラウザ対応)            |
-| `bootstrap`                  | CSS フレームワーク                 |
-| `@iconify-vue`               | アイコン (Font Awesome 6 バンドル) |
-| `@cloudflare/workers-types`  | Cloudflare edge 型定義             |
+| パッケージ                                  | 用途                                             |
+| ------------------------------------------- | ------------------------------------------------ |
+| `astro` / `@astrojs/vue`                    | 静的サイト生成と Vue アイランド                  |
+| `vue-vrm`                                   | VRM アバターの表示と VRMA モーションの再生       |
+| `three` / `@pixiv/three-vrm*`               | vue-vrm の土台。直接触るのはポストエフェクトだけ |
+| `nanostores` / `@nanostores/vue`            | アイランド間の状態共有                           |
+| `@carbon/styles` / `@carbon/web-components` | デザイントークン・グリッド・UI シェル            |
+| `fflate`                                    | モーション ZIP の展開                            |
+| `@iconify/utils` / `@iconify/vue`           | アイコンの取り出しと描画                         |
+| `vite-plus` / `vize`                        | lint・整形・テスト / 型チェックと Vue の lint    |
+| `annealer`                                  | HTML / Vue の属性の並べ替え                      |
+| `cf` / `wrangler`                           | Worker のデプロイ / ビルドとローカル実行         |
 
 <!--VITE PLUS START-->
 

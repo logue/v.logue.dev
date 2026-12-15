@@ -1,11 +1,13 @@
 # AGENTS.md
 
-This is an Astro (static output) site with Vue 3 islands and Carbon Web Components, using Vite+ for lint/format/test. Repository configuration is the source of truth; this file summarizes the project-specific conventions and workflows.
+This is an Astro (static output) site with Vue 3 islands and Carbon Web Components, deployed to Cloudflare Workers, using Vite+ for lint/format/test. Repository configuration is the source of truth; this file summarizes the project-specific conventions and workflows.
 
 ## Setup & Overview
 
 - **Framework**: Astro (`output: 'static'`, config in `astro.config.ts`) + `@astrojs/vue` islands
 - **UI**: `@carbon/web-components` (UI shell only for the frame; no side nav) + `@carbon/styles` (Gray 100 theme, grid, type)
+- **Avatar**: [`vue-vrm`](https://logue.dev/vue-vrm/) renders the VRM model and plays VRMA motions; this repository only adds post effects on top
+- **Backend**: a Cloudflare Worker (`functions/worker.ts`) handles `/api/*`; everything else is served from `dist/` as static assets. No Astro adapter is used.
 - **State**: nanostores (`src/stores`), shared across islands. Pinia and Vue Router are not used.
 - **Toolchain**: Astro CLI for dev/build; Vite+ (`vp`) for Oxlint, Oxfmt, Vitest, and staged hooks
 - **Type checking**: `vize` (`vize check`) for `.vue`/`.ts`; `.astro` files are not type-checked until TypeScript 7.1 (`@astrojs/ts-content-mapper`). `astro check` does not support TypeScript 7.
@@ -13,7 +15,7 @@ This is an Astro (static output) site with Vue 3 islands and Carbon Web Componen
 
 Check `package.json` for exact tool versions. Vite+ documentation is available in `node_modules/vite-plus/docs` or at <https://viteplus.dev/guide/>.
 
-**Last updated**: 2026-12-04
+**Last updated**: 2026-12-15
 
 ### TypeScript
 
@@ -27,36 +29,40 @@ Use `vp <command>` for Vite+ built-in commands. Use `vp run <name>` for a `packa
 ```bash
 vp install       # Install dependencies using the package manager configured in package.json
 pnpm dev         # Start the Astro dev server (/api is proxied to localhost:8788)
-pnpm dev:functions # Serve Pages Functions on :8788 with wrangler (needs a prior build)
+pnpm dev:functions # Serve the Worker (functions/worker.ts) on :8788 (needs a prior build)
+pnpm run deploy  # Build and deploy to Cloudflare Workers (do not run bare `cf deploy` / `cf build`; see wrangler.config.ts)
 vp check         # Run the configured checks
 pnpm build       # Run type-check and production build (astro build)
-pnpm lint        # Run vize lint, Oxlint, and Oxfmt (project script)
-vp test run      # Run unit tests once (project script: pnpm test:run)
-pnpm test:e2e    # Run Playwright end-to-end tests
-pnpm type-check  # Run vize check (tsconfig.app.json)
+pnpm lint        # Run vize lint, Annealer, Oxlint, and Oxfmt (project script)
+vp test run      # Run unit tests once (there are no tests yet)
+pnpm type-check  # Run vize check (tsconfig.json and functions/tsconfig.json)
 ```
 
 Use `vp toolchain` to inspect tool versions and relationships, or `vp toolchain <tool>` for a specific tool. Use `vp why <package>` to inspect why a package is installed. Run `vp <command> --help` for command-specific options.
 
 ## Linting, formatting, and testing
 
-- Oxlint and Oxfmt are provided through Vite+. `pnpm lint` runs the configured lint and format scripts (`vize lint --type-aware`, `vp lint --fix`, `vp fmt`); `vp lint` and `vp fmt` can be run separately.
+- Oxlint and Oxfmt are provided through Vite+. `pnpm lint` runs the configured lint and format scripts (`vize lint --type-aware`, `anyl --write`, `vp lint --fix`, `vp fmt`); `vp lint` and `vp fmt` can be run separately.
 - ESLint, Prettier, and Stylelint are not used. Do not add them back.
 - Git hooks live in `.vite-hooks/` (dispatcher installed by `vp config` via the `prepare` script). `pre-commit` runs `vp staged`, configured by the `staged` block in `vite.config.ts`.
 - Lint rules, formatting options, and import sorting are configured in `vite.config.ts`.
+- There are no tests yet. When adding them, use Vitest under `src/**/__tests__/`.
 - Mock external APIs, browser APIs, databases, and similar dependencies in tests; unit tests must not make real network requests.
 - Run relevant tests when changing runtime behavior. `vp check` and `vp test` are the general Vite+ checks; use `vp run <script>` for project scripts that are not built-ins.
 
 ## Source conventions
 
 - Vue islands use `<script setup lang="ts">` (Vapor mode is not used with `@astrojs/vue`). Do not weaken TypeScript strictness.
-- Pages are `src/pages/*.astro`; the shared frame is `src/layouts/BaseLayout.astro`. Static parts are `.astro` components in `src/components`; client-side Vue islands live in `src/components/islands`. Stores go in `src/stores`, shared types in `src/types`.
-- Colors: use Carbon tokens (`--cds-*`) for everything except the accent colors and fonts defined in `src/styles/global.scss`.
+- Pages are `src/pages/*.astro`; the shared frame is `src/layouts/ShellLayout.astro`. Static parts are `.astro` components in `src/components`; client-side Vue islands live in `src/components/islands`. Logic extracted from islands goes in `src/composables`, stores in `src/stores`.
+- Colors: use Carbon tokens (`--cds-*`) for everything except the accent colors and fonts defined in `src/styles/styles.scss`.
 - Import Carbon web components per element (e.g. `@carbon/web-components/es/components/ui-shell/header.js`), not the whole package.
 - Render icons at build time with `src/services/icons.ts` (Iconify); do not ship icon sets to the client.
 - Use the `@/` alias for internal modules instead of `../` imports. Unit tests under `src/**/__tests__/` are the exception and may import the component under test from the parent directory.
 - Use multi-word component and file names (for example, `AreaHeader.astro`, `PageCover.vue`). Follow this convention even when it is not enforced by linting.
-- Use the `VITE_APP_*` prefix for client-exposed environment variables (see `.env.example`), and do not commit `.env` files.
+- Client-exposed environment variables use the `VITE_*` prefix (see `.env.example`) and are typed in `src/env.d.ts`. Worker secrets go in `.dev.vars` locally and must also be declared in `cloudflare.config.ts`. Do not commit `.env` or `.dev.vars`.
+- Site content (achievements, navigation, links) lives in `src/data/*.yaml`. When adding a field, update both the Zod schema in `src/content.config.ts` and the JSON Schema in `src/schemas/`.
+- When adding an API route, put the handler in `functions/api/` and register it in `functions/worker.ts`; there is no file-based routing.
+- Do not call `/api/vrm/<ID>` casually in tests or checks: it rotates the VRoid Hub refresh token stored in KV.
 
 ## Source of truth
 
@@ -65,9 +71,9 @@ Do not duplicate detailed configuration here. Check and update the relevant sour
 - Vite+ scripts and dependency versions: `package.json`
 - Lint rules, formatting, import sorting, and Vite tasks: `vite.config.ts`
 - Astro integrations, build configuration, and aliases (`@` → `src`, `~` → `node_modules`): `astro.config.ts`
-- TypeScript: `tsconfig*.json`
+- Cloudflare Worker (name, bindings, asset routing): `cloudflare.config.ts`; its build settings: `wrangler.config.ts`
+- TypeScript: `tsconfig.json` (site and config files), `functions/tsconfig.json` (Worker)
 - Vitest: the `test` block in `vite.config.ts` (there is no separate `vitest.config.ts`)
-- Playwright: `playwright.config.ts`
 - Dependency updates (taze): `taze.config.ts`
 - pnpm settings (`minimumReleaseAge`, overrides): `pnpm-workspace.yaml`
 - Editor settings and recommended extensions: `.vscode/settings.json`, `.vscode/extensions.json`
