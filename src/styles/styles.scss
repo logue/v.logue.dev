@@ -11,6 +11,11 @@
 @use '@carbon/styles/scss/grid';
 @use '@carbon/colors';
 
+:not(:defined) {
+  // Hide the page until the Web Components are defined, to avoid FOUC.
+  visibility: hidden;
+}
+
 // Carbon の Gray 100 を Cool Gray に寄せ、面は暗く、文字とアイコンは明るくする。
 // Shift Carbon Gray 100 toward Cool Gray: dark surfaces, bright text and icons.
 :root {
@@ -102,6 +107,7 @@ body {
   // UI シェルのヘッダーは fixed で 3rem（Carbon の $spacing-09）。
   // The UI shell header is fixed and 3rem tall (Carbon $spacing-09).
   padding-block: calc(3rem + var(--cds-spacing-09, 3rem)) var(--cds-spacing-09, 3rem);
+  text-shadow: (0 1px 4px rgba(0, 0, 0, 0.85)); // TODO:
 }
 
 .text-center {
