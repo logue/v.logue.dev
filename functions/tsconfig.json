@@ -1,4 +1,4 @@
-// TSConfig for Cloudflare Pages Functions.
+// TSConfig for the Cloudflare Worker.
 {
   "compilerOptions": {
     "target": "esnext",

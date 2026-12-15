@@ -7,8 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_VROID_AVATAR_ID: string;
 }
 
-// VROID_* / ASSET_HOST は Pages Functions 側の環境変数。functions/ の Env 型を参照。 --- IGNORE ---
-// VROID_* / ASSET_HOST are Pages Functions env vars. See the Env types in functions/. --- IGNORE ---
+// VROID_* / ASSET_HOST は Worker 側の環境変数。functions/ の Env 型を参照。 --- IGNORE ---
+// VROID_* / ASSET_HOST are Worker env vars. See the Env types in functions/. --- IGNORE ---
 
 interface ImportMeta {
   readonly env: ImportMetaEnv;
@@ -26,6 +26,6 @@ declare module '*.glsl?raw' {
 
 declare module '*.vue' {
   import type { DefineComponent } from 'vue';
-  const component: DefineComponent<unknown, unknoen, unknown>;
+  const component: DefineComponent<Record<string, never>, Record<string, never>, unknown>;
   export default component;
 }

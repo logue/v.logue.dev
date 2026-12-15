@@ -56,8 +56,8 @@ const clientObfuscator = (): Plugin => ({
  */
 export default defineConfig({
   site: 'https://v.logue.dev',
-  // Cloudflare Pages の静的出力。functions/ は Pages がそのまま動かす。
-  // Static output for Cloudflare Pages. functions/ is served by Pages as-is.
+  // Cloudflare Workers の静的アセットとして出力。/api/* は functions/worker.ts が処理する。
+  // Static output served as Cloudflare Workers assets. /api/* is handled by functions/worker.ts.
   output: 'static',
   integrations: [
     vue({
@@ -85,8 +85,8 @@ export default defineConfig({
       }
     },
     server: {
-      // /api/* は Pages Functions。`pnpm dev:functions` で wrangler を 8788 番で起動しておく。
-      // /api/* is Pages Functions. Run wrangler on port 8788 with `pnpm dev:functions`.
+      // /api/* は Worker（functions/worker.ts）。`pnpm dev:functions` で 8788 番に起動しておく。
+      // /api/* is the Worker (functions/worker.ts). Run it on port 8788 with `pnpm dev:functions`.
       proxy: { '/api': 'http://localhost:8788' }
     },
     build: {

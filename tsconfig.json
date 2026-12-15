@@ -1,6 +1,13 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/**/*", "astro.config.ts", "vite.config.ts"],
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "astro.config.ts",
+    "vite.config.ts",
+    "cloudflare.config.ts",
+    "wrangler.config.ts"
+  ],
   "exclude": ["dist", "functions"],
   "compilerOptions": {
     // Extra safety for array and object lookups, but may have false positives.
