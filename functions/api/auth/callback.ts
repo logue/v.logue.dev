@@ -63,18 +63,15 @@ export const onRequestGet: PagesFunction<Env> = async context => {
   // cookie から code_verifier と state を取得して検証
   // Retrieve code_verifier and state from cookies and validate
   const cookieHeader = request.headers.get('Cookie') ?? '';
-  const getCookie = (name: string) => {
+  const getCookie = (name: string): string | undefined => {
+    // ブラウザは "; "（スペース付き）で区切るので、分割してから前後の空白を除く
+    // Browsers separate cookies with "; " (with a space), so split and trim each one
     const prefix = `${name}=`;
-    const cookieStart = cookieHeader.indexOf(prefix);
-    if (cookieStart === -1) return undefined;
-    // Cookie の先頭か ; の直後から始まっているか確認
-    // Ensure it starts at the beginning of the cookie string or right after a ';'
-    if (cookieStart !== 0 && cookieHeader[cookieStart - 1] !== ';') {
-      return undefined;
-    }
-    const valueStart = cookieStart + prefix.length;
-    const valueEnd = cookieHeader.indexOf(';', valueStart);
-    return cookieHeader.substring(valueStart, valueEnd === -1 ? undefined : valueEnd).trim();
+    return cookieHeader
+      .split(';')
+      .map(cookie => cookie.trim())
+      .find(cookie => cookie.startsWith(prefix))
+      ?.slice(prefix.length);
   };
 
   const savedState = getCookie('vroid_state');
@@ -129,11 +126,11 @@ export const onRequestGet: PagesFunction<Env> = async context => {
   const isJsonLike = contentType.toLowerCase().includes('application/json');
   const cloudflareBlock = parseCloudflareBlock(rawTokenBody);
 
-  console.log('[auth/callback] token exchange full response:', {
+  // 本文にはトークンが入っているので、ログには出さない。
+  // The body contains the tokens, so never log it.
+  console.log('[auth/callback] token exchange response:', {
     status: tokenRes.status,
-    ok: tokenRes.ok,
-    contentType,
-    body: rawTokenBody
+    contentType
   });
 
   if (!tokenRes.ok) {

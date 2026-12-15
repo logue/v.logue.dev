@@ -146,14 +146,6 @@ export const onRequest: PagesFunction<Env> = async context => {
   }
 
   const tokenParsed = await readJsonSafely(tokenRes);
-  /*
-  console.debug('[api/vrm] token refresh full response:', {
-    status: tokenRes.status,
-    ok: tokenRes.ok,
-    contentType: tokenParsed.contentType,
-    body: tokenParsed.body
-  });
-  */
 
   if (!tokenRes.ok) {
     if (tokenParsed.cloudflareBlock.blocked) {
@@ -206,7 +198,9 @@ export const onRequest: PagesFunction<Env> = async context => {
   const tokenData: any = tokenParsed.data;
 
   if (!tokenData.access_token) {
-    console.error('Token refresh failed:', JSON.stringify(tokenData));
+    // 本文には refresh_token が入っていることがあるので、ログには出さない。
+    // The body may contain a refresh_token, so never log it.
+    console.error('Token refresh failed: no access_token in response, status:', tokenRes.status);
     return new Response(JSON.stringify({ error: '❌ Token refresh failed', detail: tokenData }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' }
