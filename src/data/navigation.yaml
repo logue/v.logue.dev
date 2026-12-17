@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../schemas/link-collection.json
+# #about は AboutModal.vue が拾ってモーダルを開く / #about is picked up by AboutModal.vue, which opens the modal
 - name: ABOUT
+  url: '#about'
 - name: PROJECTS
 - name: GITHUB
   url: https://github.com/logue

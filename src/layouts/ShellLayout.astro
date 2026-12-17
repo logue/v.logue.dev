@@ -3,6 +3,7 @@ import '@/styles/styles.scss';
 
 import AreaFooter from '@/components/AreaFooter.astro';
 import AreaHeader from '@/components/AreaHeader.astro';
+import AboutModal from '@/components/islands/AboutModal.vue';
 import AudioToast from '@/components/islands/AudioToast.vue';
 import LayerElfCode from '@/components/islands/LayerElfCode.vue';
 import PageCover from '@/components/islands/PageCover.vue';
@@ -68,11 +69,11 @@ const audioIcons = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <link type="text/plain" rel="author" href="https://v.logue.dev/human.txt" />
-    <!-- Google Fonts: WDXL Lubrifont JP N -->
+    <!-- Google Fonts: WDXL Lubrifont JP N, IBM Plex Mono, IBM Plex Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+JP+N&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+JP:wght@400;600&family=WDXL+Lubrifont+JP+N&display=swap"
       rel="stylesheet"
     />
     <link rel="describedby" href="/llms.txt" />
@@ -104,11 +105,22 @@ const audioIcons = {
     <!-- オーディオトーストは全ページ共通で表示。 --IGNORE -->
     <!-- Audio toast is displayed across all pages. --IGNORE -->
     <AudioToast client:idle icons={audioIcons} />
+
+    <!-- ナビの ABOUT（#about）で開く。 --IGNORE -->
+    <!-- Opened by ABOUT (#about) in the navigation. --IGNORE -->
+    <AboutModal client:idle />
     <script>
       // アイランドが使う要素。SSR で HTMLElement が要らないよう、アイランドではなくここで読み込む。
       // Elements used by the islands; imported here rather than in the islands so SSR never needs HTMLElement.
       import '@carbon/web-components/es/components/button/button.js';
       import '@carbon/web-components/es/components/link/link.js';
+      import '@carbon/web-components/es/components/modal/modal.js';
+      import '@carbon/web-components/es/components/modal/modal-body.js';
+      import '@carbon/web-components/es/components/modal/modal-close-button.js';
+      import '@carbon/web-components/es/components/modal/modal-footer.js';
+      import '@carbon/web-components/es/components/modal/modal-footer-button.js';
+      import '@carbon/web-components/es/components/modal/modal-header.js';
+      import '@carbon/web-components/es/components/modal/modal-heading.js';
     </script>
     <script is:inline>
       console.warn(
@@ -122,6 +134,13 @@ const audioIcons = {
         'color: #f4f4f4; font-style: italic;'
       );
     </script>
+    <!-- Cloudflare Web Analytics -->
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "c1645700f6d84a57947c761fb6d9a619"}'
+    ></script>
+    <!-- End Cloudflare Web Analytics -->
   </body>
   <!--
     Go deeper. Check the repository.

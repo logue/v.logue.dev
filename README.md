@@ -8,6 +8,17 @@ Just because you can read _blueprints_, gather the necessary _tools_, and have a
 
 You understand that much, **right**?
 
+> [!Hint]
+> このリポジトリのコメントの一部は、AI が指示書に従って書いたものだ。
+> どこまでが人間で、どこからが AI か？——そんなことは本質じゃない。
+> 問われるのは、**なぜ**そう書いたか。そして、それを**誰が**引き受けるかである。
+> 答えは [`.github/copilot-instructions.md`](.github/copilot-instructions.md) にある……読めれば、の話だけど。
+>
+> Some comments in this repository were written by AI, following a set of instructions.
+> Where the human ends and the AI begins? — that's not the point.
+> What matters is **why** it was written that way, and **who** takes responsibility for it.
+> The answer is in [`.github/copilot-instructions.md`](.github/copilot-instructions.md)... if you can read it.
+
 ## 🧩 OBSERVATION_PROTOCOL
 
 This repository is not just a collection of code.

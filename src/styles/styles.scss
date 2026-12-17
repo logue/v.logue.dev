@@ -82,6 +82,15 @@ body {
   @include type.font-family('sans');
 }
 
+// CodeMirror のテーマはこの変数を見る。Plex Mono に無い和文は Plex Sans JP に任せる。どちらも ShellLayout で Google Fonts から読み込む。
+// The CodeMirror theme reads this variable. Plex Mono has no Japanese, so Plex Sans JP covers it.
+// Both are loaded from Google Fonts in ShellLayout.
+.cm-editor {
+  --cds-code-02-font-family: 'IBM Plex Mono', 'IBM Plex Sans JP', monospace;
+  display: block;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
 // Carbon の Web Components が定義されるまで隠す（FOUC 対策）。場所だけは確保しておく。
 // astro-island は除く。JavaScript が無効だと定義されず、PageCover の背景まで消えてしまうため。
 // その場合の案内は NoScriptNotice.astro が出す。

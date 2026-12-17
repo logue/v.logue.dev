@@ -23,9 +23,6 @@ const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
  * Obfuscate the client build only. Running domainLock / selfDefending during
  * prerendering (on Node) would break the build, so the server side is left alone.
  * Astro 7 builds the client as a Vite environment, hence applyToEnvironment.
- *
- * TODO: Astro 7 ではクライアント環境の transform にユーザープラグインが通らず、現状は難読化されていない。
- * TODO: In Astro 7 user plugins don't see client-environment transforms, so nothing is obfuscated yet.
  */
 const clientObfuscator = (): Plugin => ({
   ...(obfuscatorPlugin({
@@ -39,6 +36,9 @@ const clientObfuscator = (): Plugin => ({
     debugger: false,
     options: {
       optionsPreset: 'default',
+      // 動的 import() のパスまで隠すと、Vite が解決できずに実行時に落ちる。隠しすぎも考えものだ。
+      // Hiding dynamic import() paths keeps Vite from resolving them and fails at runtime. One can hide too much.
+      ignoreImports: true,
       debugProtection: env.VITE_DISABLE_DEVTOOLS !== 'false', // Crash DevTools
       debugProtectionInterval: 4000,
       domainLock: ['v.logue.dev', 'localhost'],
