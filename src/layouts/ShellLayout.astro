@@ -5,6 +5,7 @@ import AreaFooter from '@/components/AreaFooter.astro';
 import AreaHeader from '@/components/AreaHeader.astro';
 import AboutModal from '@/components/islands/AboutModal.vue';
 import AudioToast from '@/components/islands/AudioToast.vue';
+import ContactModal from '@/components/islands/ContactModal.vue';
 import LayerElfCode from '@/components/islands/LayerElfCode.vue';
 import PageCover from '@/components/islands/PageCover.vue';
 import LayerGlitch from '@/components/LayerGlitch.astro';
@@ -109,10 +110,14 @@ const audioIcons = {
     <!-- ナビの ABOUT（#about）で開く。 --IGNORE -->
     <!-- Opened by ABOUT (#about) in the navigation. --IGNORE -->
     <AboutModal client:idle />
+    <!-- ナビの CONTACT（#contact）で開く。 --IGNORE -->
+    <!-- Opened by CONTACT (#contact) in the navigation. --IGNORE -->
+    <ContactModal client:idle />
     <script>
       // アイランドが使う要素。SSR で HTMLElement が要らないよう、アイランドではなくここで読み込む。
       // Elements used by the islands; imported here rather than in the islands so SSR never needs HTMLElement.
       import '@carbon/web-components/es/components/button/button.js';
+      import '@carbon/web-components/es/components/checkbox/checkbox.js';
       import '@carbon/web-components/es/components/link/link.js';
       import '@carbon/web-components/es/components/modal/modal.js';
       import '@carbon/web-components/es/components/modal/modal-body.js';
@@ -121,6 +126,10 @@ const audioIcons = {
       import '@carbon/web-components/es/components/modal/modal-footer-button.js';
       import '@carbon/web-components/es/components/modal/modal-header.js';
       import '@carbon/web-components/es/components/modal/modal-heading.js';
+      import '@carbon/web-components/es/components/radio-button/radio-button.js';
+      import '@carbon/web-components/es/components/radio-button/radio-button-group.js';
+      import '@carbon/web-components/es/components/text-input/text-input.js';
+      import '@carbon/web-components/es/components/textarea/textarea.js';
     </script>
     <script is:inline>
       console.warn(

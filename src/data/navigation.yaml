@@ -7,3 +7,6 @@
   url: https://github.com/logue
 - name: X_LOG
   url: https://x.com/logue256
+# #contact は ContactModal.vue が拾ってモーダルを開く / #contact is picked up by ContactModal.vue, which opens the modal
+- name: CONTACT
+  url: '#contact'
