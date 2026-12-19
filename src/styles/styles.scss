@@ -82,6 +82,43 @@ body {
   @include type.font-family('sans');
 }
 
+// モーダルはすりガラスで表示する（About と Contact で共通）。
+// 背景ではアバターが踊っているのでいい感じに影絵になる。
+// Modals use a frosted-glass look (shared by About and Contact).
+// Since an avatar is dancing in the background, it creates a nice silhouette-like effect.
+cds-modal {
+  --modal-surface: color-mix(in srgb, var(--cds-layer-03) 25%, transparent);
+  // 入力欄は文字を読ませる場所なので、明るい文字の下に暗い面を敷く。
+  // 明るい灰色を重ねると、背後が明るいときにかえって文字が沈む。
+  // 70% あれば、背後が白でも本文 7.5:1、補助テキスト 4.8:1（WCAG AA）を保てる。
+  // Input fields are for reading, so lay a dark surface under the light text.
+  // A light gray overlay sinks the text when the backdrop is bright.
+  // At 70%, body text stays at 7.5:1 and secondary text at 4.8:1 (WCAG AA) even over white.
+  --modal-field: color-mix(in srgb, var(--cds-background) 70%, transparent);
+  --modal-field-hover: color-mix(in srgb, var(--cds-layer-01) 70%, transparent);
+  // 既定のボタンは無彩色のグレーで浮くので、こちらも寄せる。
+  // The default button is a neutral gray that sticks out, so tint it as well.
+  --cds-button-secondary: color-mix(in srgb, var(--cds-layer-03) 60%, transparent);
+  --cds-button-secondary-hover: var(--cds-layer-03);
+  --cds-button-secondary-active: var(--cds-layer-02);
+}
+
+// ダイアログ本体は Shadow DOM の中。クラス名では届かないので part で触る。
+// The dialog lives in the shadow DOM, out of reach for class names; go through its part.
+cds-modal::part(dialog) {
+  background-color: var(--modal-surface);
+  backdrop-filter: blur(6px);
+}
+
+// cds-modal-body は :host で --cds-field を field-02 に差し替える。外側の指定は :host に勝つので、ここで上書きする。
+// cds-modal-body remaps --cds-field to field-02 via :host. Outer rules beat :host, so override here.
+cds-modal-body {
+  --cds-field: var(--modal-field);
+  --cds-field-02: var(--modal-field);
+  --cds-field-hover: var(--modal-field-hover);
+  --cds-field-hover-02: var(--modal-field-hover);
+}
+
 // CodeMirror のテーマはこの変数を見る。Plex Mono に無い和文は Plex Sans JP に任せる。どちらも ShellLayout で Google Fonts から読み込む。
 // The CodeMirror theme reads this variable. Plex Mono has no Japanese, so Plex Sans JP covers it.
 // Both are loaded from Google Fonts in ShellLayout.

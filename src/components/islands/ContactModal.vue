@@ -273,11 +273,16 @@ const submit = async () => {
       <cds-modal-heading>Contact</cds-modal-heading>
     </cds-modal-header>
     <cds-modal-body>
-      <p v-if="status === 'sent'" class="contact__done" role="status">
-        Thank you. Your message has been sent. I usually reply in writing within a few days.
-        <br />
-        送信しました。数日以内に文面でお返事します。
-      </p>
+      <!-- 結果の表示は Carbon の通知に任せ、こちらでは見た目を定義しない。 -->
+      <!-- Leave result messages to Carbon's notification; no custom styling here. -->
+      <cds-inline-notification
+        v-if="status === 'sent'"
+        title="Sent / 送信しました"
+        kind="success"
+        hide-close-button
+        status-icon-description="Success / 送信完了"
+        subtitle="I usually reply in writing within a few days. / 数日以内に文面でお返事します。"
+      />
 
       <form v-else ref="form" class="contact" novalidate @submit.prevent="submit">
         <p class="contact__lead">
@@ -396,39 +401,41 @@ const submit = async () => {
 
         <div ref="challenge" class="contact__challenge" />
 
-        <p v-if="status === 'error'" class="contact__error" role="alert">
-          <span aria-hidden="true">⚠ </span>{{ errorText }}
-        </p>
+        <!-- 送信という操作の結果なので callout ではなく inline。role="alert" で読み上げさせる。 -->
+        <!-- The result of an action (submit), so inline rather than callout; role="alert" gets it announced. -->
+        <cds-inline-notification
+          v-if="status === 'error'"
+          :title="errorText"
+          kind="error"
+          hide-close-button
+          status-icon-description="Error / エラー"
+          role="alert"
+        />
       </form>
     </cds-modal-body>
     <cds-modal-footer>
-      <cds-modal-footer-button kind="secondary" data-modal-close="">Close</cds-modal-footer-button>
+      <!-- 送信中は Carbon の作法どおり、送信ボタンを inline loading に置き換え、閉じるボタンを無効にする。 -->
+      <!-- While sending, follow Carbon: swap the submit button for inline loading and disable Close. -->
       <cds-modal-footer-button
-        v-if="status !== 'sent'"
-        kind="primary"
+        kind="secondary"
         :disabled="status === 'sending' || undefined"
-        @click="submit"
+        data-modal-close=""
       >
-        {{ status === 'sending' ? 'Sending…' : 'Send' }}
+        Close
+      </cds-modal-footer-button>
+      <!-- 既定の assertive は割り込みが強い。ガイドラインどおり polite にする。 -->
+      <!-- The default assertive interrupts too much; use polite, as the guidelines do. -->
+      <cds-inline-loading v-if="status === 'sending'" status="active" aria-live="polite">
+        Sending… / 送信中…
+      </cds-inline-loading>
+      <cds-modal-footer-button v-else-if="status !== 'sent'" kind="primary" @click="submit">
+        Send
       </cds-modal-footer-button>
     </cds-modal-footer>
   </cds-modal>
 </template>
 
 <style scoped lang="scss">
-cds-modal {
-  // AboutModal と同じすりガラス。 / The same frosted glass as AboutModal.
-  --contact-surface: color-mix(in srgb, var(--cds-layer-03) 50%, transparent);
-  --cds-button-secondary: color-mix(in srgb, var(--cds-layer-03) 60%, transparent);
-  --cds-button-secondary-hover: var(--cds-layer-03);
-  --cds-button-secondary-active: var(--cds-layer-02);
-}
-
-cds-modal::part(dialog) {
-  background-color: color-mix(in srgb, var(--contact-surface) 50%, transparent);
-  backdrop-filter: blur(6px);
-}
-
 .contact {
   display: flex;
   flex-direction: column;
@@ -436,21 +443,8 @@ cds-modal::part(dialog) {
   padding-block-end: var(--cds-spacing-05);
 }
 
-.contact__lead,
-.contact__done {
+.contact__lead {
   color: var(--cds-text-secondary);
-}
-
-.contact__done {
-  padding-block: var(--cds-spacing-07);
-  color: var(--cds-text-primary);
-}
-
-// 色だけに頼らず、記号と文で伝える。 / Say it with a symbol and words, not color alone.
-.contact__error {
-  padding-inline-start: var(--cds-spacing-04);
-  border-inline-start: 3px solid var(--cds-support-error);
-  color: var(--cds-text-primary);
 }
 
 .contact__trap {

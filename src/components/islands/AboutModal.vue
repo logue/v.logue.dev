@@ -96,33 +96,14 @@ watch(isOpen, open => {
     <cds-modal-body>
       <MarkdownViewer v-if="isOpen && content" :content="content" />
     </cds-modal-body>
-    <cds-modal-footer>
-      <cds-modal-footer-button kind="secondary" data-modal-close="">Close</cds-modal-footer-button>
-    </cds-modal-footer>
   </cds-modal>
 </template>
 
 <style scoped lang="scss">
-cds-modal {
-  // Cool Gray に Carbon の青を少し混ぜたブルーグレー / Blue-gray: Cool Gray with a touch of Carbon's blue
-  --about-surface: color-mix(in srgb, var(--cds-layer-03) 50%, transparent);
-  // 既定のボタンは無彩色のグレーで浮くので、こちらも寄せる。
-  // The default button is a neutral gray that sticks out, so tint it as well.
-  --cds-button-secondary: color-mix(in srgb, var(--cds-layer-03) 60%, transparent);
-  --cds-button-secondary-hover: var(--cds-layer-03);
-  --cds-button-secondary-active: var(--cds-layer-02);
-}
-
-// ダイアログ本体は Shadow DOM の中。クラス名では届かないので part で触る。
-// The dialog lives in the shadow DOM, out of reach for class names; go through its part.
-cds-modal::part(dialog) {
-  background-color: color-mix(in srgb, var(--about-surface) 50%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-// CodeMirror の地を透過して、すりガラスを見せる。 / Let the frosted glass show through CodeMirror.
+// CodeMirror の地は --cds-background を見る。入力欄と同じ暗い面を敷いて、文字を読みやすくする。
+// The CodeMirror theme reads --cds-background; give it the same dark surface as the input fields.
 cds-modal-body {
-  --cds-background: transparent;
+  --cds-background: var(--modal-field);
   padding: var(--cds-spacing-05);
   padding-bottom: var(--cds-spacing-07);
   // --cds-layer-01: transparent;
