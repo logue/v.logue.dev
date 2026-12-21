@@ -25,6 +25,22 @@ const achievementSchema = z.object({
 });
 
 /**
+ * src/schemas/words-collection.json と同じ形 / Same shape as src/schemas/words-collection.json
+ */
+const wordsSchema = z.strictObject({
+  interval: z
+    .strictObject({ min: z.number().nonnegative(), max: z.number().nonnegative() })
+    .refine(({ min, max }) => min <= max, 'interval.min must not exceed interval.max'),
+  duration: z.number().positive(),
+  count: z
+    .strictObject({ min: z.int().positive(), max: z.int().positive() })
+    .refine(({ min, max }) => min <= max, 'count.min must not exceed count.max'),
+  words: z.array(z.string()).min(1)
+});
+
+export type SubliminalWords = z.infer<typeof wordsSchema>;
+
+/**
  * file() ローダーは各要素に一意な id を要求する。YAML 上の位置を 0 埋めして id にし、id 順 = YAML の順にする。
  * The file() loader needs a unique id per entry. The zero-padded YAML position is used, so id order = YAML order.
  */
@@ -53,5 +69,13 @@ export const collections = {
   socialLinks: defineCollection({
     loader: yamlList('src/data/social-links.yaml'),
     schema: linkSchema
+  }),
+  // 表示には使わず、ビルド時の検証だけを担う。値は glitchBackground.ts が直接読み込む。
+  // Only validates at build time; glitchBackground.ts imports the values directly.
+  subliminalWords: defineCollection({
+    loader: file('src/data/subliminal-words.yaml', {
+      parser: text => ({ settings: parse(text) as Record<string, unknown> })
+    }),
+    schema: wordsSchema
   })
 };

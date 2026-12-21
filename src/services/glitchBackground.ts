@@ -1,18 +1,31 @@
-import { subliminalWords } from '@/data/subliminalWords';
 import vertexSource from '@/shader/fullscreen-vertex.glsl';
 import fragmentSource from '@/shader/glitch-effect.glsl';
 import { $accessGranted } from '@/stores/audio';
+
+import type { SubliminalWords } from '@/content.config';
+
+/**
+ * 単語と表示設定。astro.config.ts の yamlModule が変換する。glob なら型引数で型を渡せて、env.d.ts の宣言が要らない。
+ * Words and their timing, converted by yamlModule in astro.config.ts. A glob takes the type as an argument, so env.d.ts needs no declaration.
+ */
+const [subliminal] = Object.values(
+  import.meta.glob<SubliminalWords>('../data/subliminal-words.yaml', {
+    eager: true,
+    import: 'default'
+  })
+);
+if (!subliminal) throw new Error('subliminal-words.yaml is missing');
+const { interval, duration, count, words } = subliminal;
 
 /**
  * 時刻を巻き戻す周期 (秒)。精度落ちを防ぐ。シェーダー内の周期 (3 と 10) の倍数にする。
  * Time wrap (seconds) to keep precision; a multiple of the shader's periods (3 and 10).
  */
 const TIME_WRAP = 300;
-/** 単語の間隔と表示時間 (ms) / Interval and display time of words (ms) */
-const WORD_INTERVAL = [1000, 5000] as const;
-const WORD_DURATION = 500;
 /** 単語の文字サイズ (CSS px) / Word font size (CSS px) */
 const WORD_FONT_SIZE = 16;
+/** 重ならない場所を探す回数 / Attempts to find a free spot for a word */
+const PLACE_ATTEMPTS = 20;
 /** 毎フレーム描くので、高 DPI でも等倍で描く / Drawn every frame, so render at 1x even on high-DPI screens */
 const MAX_PIXEL_RATIO = 1;
 
@@ -21,7 +34,16 @@ const FADE_DELAY = 200;
 /** 出現フェードの長さ (ms)。アバターと揃える / Length of the reveal fade (ms), same as the avatar's */
 const FADE_DURATION = 1200;
 
-const between = ([min, max]: readonly [number, number]) => min + Math.random() * (max - min);
+const between = ({ min, max }: SubliminalWords['interval']) => min + Math.random() * (max - min);
+
+/** 重複なしで count 個の単語を選ぶ / Pick `count` distinct words */
+function pickWords(): string[] {
+  const pool = [...words];
+  const amount = Math.floor(between({ min: count.min, max: count.max + 1 }));
+  return Array.from({ length: Math.min(amount, pool.length) }, () =>
+    pool.splice(Math.floor(Math.random() * pool.length), 1)
+  ).flat();
+}
 
 function createProgram(gl: WebGLRenderingContext): WebGLProgram {
   const program = gl.createProgram();
@@ -94,7 +116,7 @@ export async function startGlitchBackground(
   createTexture(gl, 1);
 
   gl.uniform1i(uniform('uImage'), 0);
-  gl.uniform1i(uniform('uWord'), 1);
+  gl.uniform1i(uniform('uWords'), 1);
   gl.uniform2f(uniform('uImageResolution'), image.naturalWidth, image.naturalHeight);
 
   const styles = getComputedStyle(canvas);
@@ -103,10 +125,10 @@ export async function startGlitchBackground(
   const uTime = uniform('uTime');
   const uProgress = uniform('uProgress');
   const uAnimate = uniform('uAnimate');
-  const uWordRect = uniform('uWordRect');
+  const uWordsVisible = uniform('uWordsVisible');
 
-  const label = document.createElement('canvas');
-  const context = label.getContext('2d');
+  const layer = document.createElement('canvas');
+  const context = layer.getContext('2d');
   const font = `${styles.getPropertyValue('--font-ocra').trim() || 'monospace'}, monospace`;
   // フォントが無くても monospace で続ける / Carry on with monospace if the font is unavailable
   await document.fonts.load(`${WORD_FONT_SIZE}px ${font}`).catch(() => undefined);
@@ -126,36 +148,50 @@ export async function startGlitchBackground(
 
   const pixelRatio = () => Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
 
-  /** 単語をラベルに描き、ランダムな位置に置く / Draw a word on the label and place it at random */
-  const showWord = () => {
+  /** 単語をいくつか選び、レイヤーのランダムな位置に描く / Pick some words and draw them at random positions on the layer */
+  const showWords = () => {
     if (!context) return;
-    const word = subliminalWords[Math.floor(Math.random() * subliminalWords.length)]!;
+    // サイズを変えると中身も状態も初期化される / Resizing clears the content and the state
+    layer.width = canvas.width;
+    layer.height = canvas.height;
     const size = WORD_FONT_SIZE * pixelRatio();
-    context.font = `${size}px ${font}`;
-    label.width = Math.ceil(context.measureText(word).width + size * 1.5);
-    label.height = Math.ceil(size * 1.5);
-    // サイズを変えると状態が初期化される / Resizing resets the context state
+    const height = Math.ceil(size * 1.5);
     context.font = `${size}px ${font}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    // 色はクールグレー / Color is cool gray
-    // https://www.ibm.com/design/language/color/#grays
-    context.fillStyle = '#121619';
-    context.fillRect(0, 0, label.width, label.height);
-    context.fillStyle = '#f2f4f8';
-    context.fillText(word, label.width / 2, label.height / 2);
+
+    const placed: { x: number; y: number; width: number }[] = [];
+    for (const word of pickWords()) {
+      const width = Math.ceil(context.measureText(word).width + size * 1.5);
+      // 重ならない場所を探す。狭くて見つからなければ、その単語は出さない（最初の 1 つは必ず出る）
+      // Look for a free spot; skip the word if there is none (the first one always fits)
+      for (let attempt = 0; attempt < PLACE_ATTEMPTS; attempt++) {
+        const x = Math.floor(Math.random() * Math.max(0, layer.width - width));
+        const y = Math.floor(Math.random() * Math.max(0, layer.height - height));
+        const overlaps = placed.some(
+          other =>
+            x < other.x + other.width &&
+            other.x < x + width &&
+            y < other.y + height &&
+            other.y < y + height
+        );
+        if (overlaps) continue;
+        placed.push({ x, y, width });
+        // 色はクールグレー / Color is cool gray
+        // https://www.ibm.com/design/language/color/#grays
+        context.fillStyle = '#121619';
+        context.fillRect(x, y, width, height);
+        context.fillStyle = '#f2f4f8';
+        context.fillText(word, x + width / 2, y + height / 2);
+        break;
+      }
+    }
 
     gl.activeTexture(gl.TEXTURE1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, label);
-    gl.uniform4f(
-      uWordRect,
-      Math.floor(Math.random() * Math.max(0, canvas.width - label.width)),
-      Math.floor(Math.random() * Math.max(0, canvas.height - label.height)),
-      label.width,
-      label.height
-    );
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer);
+    gl.uniform1i(uWordsVisible, 1);
   };
-  const hideWord = () => gl.uniform4f(uWordRect, 0, 0, 0, 0);
+  const hideWords = () => gl.uniform1i(uWordsVisible, 0);
 
   const resize = () => {
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio()));
@@ -168,22 +204,22 @@ export async function startGlitchBackground(
   let frame = 0;
   let wordStart = 0;
   let wordEnd = 0;
-  let wordVisible = false;
+  let wordsVisible = false;
 
   const scheduleWord = (now: number) => {
-    wordStart = now + between(WORD_INTERVAL);
+    wordStart = now + between(interval);
   };
 
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
-    if (wordVisible && now >= wordEnd) {
-      wordVisible = false;
-      hideWord();
+    if (wordsVisible && now >= wordEnd) {
+      wordsVisible = false;
+      hideWords();
       scheduleWord(now);
-    } else if (!wordVisible && now >= wordStart) {
-      wordVisible = true;
-      wordEnd = now + WORD_DURATION;
-      showWord();
+    } else if (!wordsVisible && now >= wordStart) {
+      wordsVisible = true;
+      wordEnd = now + duration;
+      showWords();
     }
 
     draw(now);
@@ -191,7 +227,7 @@ export async function startGlitchBackground(
 
   const stop = () => {
     cancelAnimationFrame(frame);
-    wordVisible = false;
+    wordsVisible = false;
   };
 
   /** 「視差効果を減らす」設定では静止画にする / Show a still image when reduced motion is requested */
@@ -199,7 +235,7 @@ export async function startGlitchBackground(
     stop();
     // カバーの裏では描かない / Don't render behind the cover
     if (fadeStart === Infinity) return;
-    hideWord();
+    hideWords();
     gl.uniform1i(uAnimate, reducedMotion.matches ? 0 : 1);
     draw(performance.now());
     if (reducedMotion.matches) return;

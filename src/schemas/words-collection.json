@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "subliminal words",
+  "type": "object",
+  "properties": {
+    "interval": {
+      "description": "単語を出す間隔 (ms) / Interval between words (ms)",
+      "type": "object",
+      "properties": {
+        "min": { "type": "number", "minimum": 0 },
+        "max": { "type": "number", "minimum": 0 }
+      },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "duration": {
+      "description": "単語の表示時間 (ms) / How long a word stays visible (ms)",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "count": {
+      "description": "一度に表示する単語の数 / Number of words shown at once",
+      "type": "object",
+      "properties": {
+        "min": { "type": "integer", "minimum": 1 },
+        "max": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "words": {
+      "description": "表示する単語 / Words to flash",
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  },
+  "required": ["interval", "duration", "count", "words"],
+  "additionalProperties": false
+}

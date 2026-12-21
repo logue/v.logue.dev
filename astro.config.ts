@@ -3,14 +3,32 @@ import { fileURLToPath, URL } from 'node:url';
 
 import vue from '@astrojs/vue';
 import { defineConfig } from 'astro/config';
+import type { Plugin } from 'vite-plus';
 
 import icon from 'astro-icon';
 import glsl from 'vite-plugin-glsl';
+import { parse } from 'yaml';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
   name: string;
   version: string;
 };
+
+/**
+ * YAML を JS のモジュールとして import できるようにする。ビルド時に変換するので、パーサーもコメントもクライアントに届かない。
+ * Lets YAML be imported as a JS module. Converted at build time, so neither the parser nor the comments reach the client.
+ */
+const yamlModule = (): Plugin => ({
+  name: 'yaml-module',
+  transform: {
+    filter: { id: /\.yaml$/ },
+    handler: code => ({
+      code: `export default ${JSON.stringify(parse(code))};`,
+      map: null,
+      moduleType: 'js'
+    })
+  }
+});
 
 /**
  * Astro Configure
@@ -47,7 +65,7 @@ export default defineConfig({
       __VUE_I18N_LEGACY_API__: false,
       __INTLIFY_PROD_DEVTOOLS__: false
     },
-    plugins: [glsl()],
+    plugins: [glsl(), yamlModule()],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

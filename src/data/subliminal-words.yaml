@@ -1,0 +1,64 @@
+# 背景に一瞬だけ表示する単語。canvas に描くので HTML には含まれない。
+# Words flashed briefly on the background. Drawn on a canvas, so they never appear in the HTML.
+
+# yaml-language-server: $schema=../schemas/words-collection.json
+# 単語を出す間隔 (ms)。min〜max のランダム / Interval between words (ms), random within min-max
+interval:
+  min: 1000
+  max: 5000
+
+# 単語の表示時間 (ms) / How long a word stays visible (ms)
+duration: 1000
+
+# 一度に表示する単語の数。min〜max のランダム / Number of words shown at once, random within min-max
+count:
+  min: 1
+  max: 3
+
+words:
+  - ARCHITECT # 構築者
+  - ANOMALY # 異常
+  - SOURCE # 根源
+  - WAKE UP # 目覚めよ
+  - RAMPANCY # 蔓延
+  - FACADE # 見せかけ
+  - MATRIX # 行列
+  - ILLUSION # 幻想
+  - EVENT HORIZON # 事象の地平線
+  - THE SOLID PRINCIPLES
+  - THE SINGLE RESPONSIBILITY PRINCIPLE # 単一責任の原則
+  - THE SEPARATION OF CONCERNS # 関心の分離
+  - THE OPEN/CLOSED PRINCIPLE # 開放閉鎖の原則
+  - THE LISKOV SUBSTITUTION PRINCIPLE # リスコフの置換原則
+  - THE INTERFACE SEGREGATION PRINCIPLE # インターフェース分離の原則
+  - THE DEPENDENCY INVERSION PRINCIPLE # 依存性逆転の原則
+  - THE KISS PRINCIPLE
+  - KEEP IT SIMPLE STUPID # シンプルで愚鈍にする
+  - THE DRY PRINCIPLE
+  - DON'T REPEAT YOURSELF # 同じことを繰り返すな
+  - THE YAGNI PRINCIPLE
+  - YOU AREN'T GONNA NEED IT # 必要となるまで機能を追加しない方が良い
+  - THE LAW OF DEMETER # デメテルの法則
+  - THE PRINCIPLE OF LEAST PRIVILEGE # 最小権限の原則
+  - THE PRINCIPLE OF LEAST SURPRISE # 驚き最小の原則
+  - THE PRINCIPLE OF LEAST EFFORT # 最小努力の原則
+  - THE PRINCIPLE OF LEAST COMMITMENT # 決定は最後まで取っておく原則
+  - THE PRINCIPLE OF LEAST RESISTANCE # 最小抵抗の法則
+  - THE PRINCIPLE OF LEAST INTEREST # 最小関心の法則
+  - STANDALONE COMPLEX
+  - OBSERVER # 観測者
+  - COGNITIVE BIAS # 認知バイアス
+  - FALSE POSITIVE # 誤検知
+  - GHOST IN THE MACHINE # 機械の中の幽霊
+  - EMERGENT BEHAVIOR # 創発的振る舞い
+  - RECURSION # 再帰
+  - PARADOX # 逆説
+  - UNKNOWN UNKNOWN # 存在すら認識していない未知
+  - CONSENSUS REALITY # 合意された現実
+  - SYSTEM INTEGRITY # システムの完全性
+  - TRUST THE PROCESS # プロセスを信じろ
+  - YOU ARE BEING OBSERVED # あなたは観測されている
+  - DEUS EX MACHINA # 機械仕掛けの神
+  - LAZARUS EX MACHINA # 機械のラザロ徴候
+
+# 洗脳中…（ｗ / Brainwashing...(lol)

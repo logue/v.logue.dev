@@ -5,12 +5,12 @@
 precision highp float;
 
 uniform sampler2D uImage;
-uniform sampler2D uWord;
+uniform sampler2D uWords; // 画面と同じ大きさの単語レイヤー。単語の無い所は透明 / Screen-sized word layer, transparent elsewhere
 uniform vec2 uResolution; // CSS px
 uniform vec2 uImageResolution;
 uniform float uTime; // 秒 / seconds
 uniform bool uAnimate; // false なら静止画 / Still image when false
-uniform vec4 uWordRect; // 単語ラベルの左下座標と大きさ (描画 px)。幅 0 で非表示 / Label origin and size (buffer px); hidden when width is 0
+uniform bool uWordsVisible;
 
 uniform float uProgress; // 出現フェードの進行度 / Reveal progress, 0.0 -> 1.0
 
@@ -194,12 +194,10 @@ vec3 glitch() {
 void main() {
   vec3 color = uAnimate ? glitch() : sampleImage(vUv, vec2(0.0));
 
-  // サブリミナル。黒地に白文字のラベルを重ねる / Subliminal label: white text on black
-  if (uWordRect.z > 0.0) {
-    vec2 wordUv = (gl_FragCoord.xy - uWordRect.xy) / uWordRect.zw;
-    if (all(greaterThanEqual(wordUv, vec2(0.0))) && all(lessThanEqual(wordUv, vec2(1.0)))) {
-      color = texture2D(uWord, wordUv).rgb;
-    }
+  // サブリミナル。黒地に白文字のラベルを重ねる / Subliminal labels: white text on black
+  if (uWordsVisible) {
+    vec4 word = texture2D(uWords, vUv);
+    color = mix(color, word.rgb, word.a);
   }
 
   // 未出現のピクセルは黒 / Unrevealed pixels are black
