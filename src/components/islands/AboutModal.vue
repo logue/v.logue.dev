@@ -94,7 +94,12 @@ watch(isOpen, open => {
       <cds-modal-heading>About</cds-modal-heading>
     </cds-modal-header>
     <cds-modal-body>
-      <MarkdownViewer v-if="isOpen && content" :content="content" />
+      <div class="editor-frame">
+        <div class="editor-frame__bar">
+          <span id="file-name" class="editor-frame__name">llms.txt</span>
+        </div>
+        <MarkdownViewer v-if="isOpen && content" :content="content" />
+      </div>
     </cds-modal-body>
   </cds-modal>
 </template>
@@ -107,5 +112,42 @@ cds-modal-body {
   padding: var(--cds-spacing-05);
   padding-bottom: var(--cds-spacing-07);
   // --cds-layer-01: transparent;
+}
+
+.editor-frame {
+  padding-bottom: var(--cds-spacing-07);
+  border: 1px solid var(--cds-border-subtle-01);
+
+  &:focus-within {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+
+  &__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--cds-spacing-05);
+    min-height: var(--cds-spacing-08);
+    padding-inline: var(--cds-spacing-05);
+    border-bottom: 1px solid var(--cds-border-subtle-01);
+    background-color: var(--cds-layer-02);
+    font-size: var(--cds-label-01-font-size);
+    letter-spacing: var(--cds-label-01-letter-spacing);
+  }
+
+  &__name {
+    font-family: var(--cds-code-01-font-family, 'IBM Plex Mono', monospace);
+    color: var(--cds-text-secondary);
+  }
+
+  &__badge {
+    padding: var(--cds-spacing-01) var(--cds-spacing-03);
+    border-radius: 1rem;
+    background: var(--cds-layer-accent-01);
+    font-family: var(--cds-code-01-font-family, 'IBM Plex Mono', monospace);
+    color: var(--cds-text-primary);
+    white-space: nowrap;
+  }
 }
 </style>
