@@ -3,7 +3,12 @@
 - name: ABOUT
   url: '#about'
 - name: PROJECTS
-- name: GITHUB
-  url: https://github.com/logue
+# #contact は ContactModal.vue が拾ってモーダルを開く / #contact is picked up by ContactModal.vue, which opens the modal
+- name: CONTACT
+  url: '#contact'
 - name: X_LOG
+  icon: carbon:logo-x
   url: https://x.com/logue256
+- name: GITHUB
+  icon: carbon:logo-github
+  url: https://github.com/logue

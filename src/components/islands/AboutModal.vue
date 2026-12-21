@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { defineAsyncComponent, h, onMounted, onUnmounted, shallowRef, watch } from 'vue';
 
+import { I18nT } from 'vue-i18n';
+
+import { composer, locale, restoreLocale, t } from '@/i18n';
 import { $accessGranted } from '@/stores/audio';
 
 // CodeMirror は重いので、開かれるまで読み込まない。開かない人の帯域まで奪う趣味はない。
@@ -54,6 +57,7 @@ const handleHashChange = () => {
 };
 
 onMounted(() => {
+  restoreLocale();
   // 再読み込みなどで残ったハッシュは捨てる。初期状態は必ず閉じている。
   // Discard a hash left over from a reload. The initial state is always closed.
   reset();
@@ -86,45 +90,110 @@ watch(isOpen, open => {
     full-width=""
     size="md"
     :open="isOpen || undefined"
-    aria-label="About"
+    :lang="locale"
+    :aria-label="t('about.title')"
     @cds-modal-closed="reset"
   >
     <cds-modal-header>
-      <cds-modal-close-button close-button-label="Close" />
-      <cds-modal-heading>About</cds-modal-heading>
+      <cds-modal-close-button :close-button-label="t('about.actions.close')" />
+      <cds-modal-heading>{{ t('about.title') }}</cds-modal-heading>
     </cds-modal-header>
     <cds-modal-body>
-      <MarkdownViewer v-if="isOpen && content" :content="content" />
+      <cds-callout-notification kind="info" :status-icon-description="t('contact.status.infoIcon')">
+        <I18nT
+          class="cds--actionable-notification__subtitle"
+          :i18n="composer"
+          keypath="about.notice"
+          tag="div"
+        >
+          <template #cds>
+            <cds-link
+              href="https://www.carbondesignsystem.com/"
+              inline
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Carbon Design System
+            </cds-link>
+          </template>
+          <template #wcag>
+            <cds-link
+              href="https://www.w3.org/TR/2018/REC-WCAG21-20180605/"
+              inline
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WCAG 2.1
+            </cds-link>
+          </template>
+        </I18nT>
+      </cds-callout-notification>
+      <div class="editor-frame">
+        <div class="editor-frame__bar">
+          <cds-link id="file-name" class="editor-frame__name" href="/llms.txt" target="_blank">
+            llms.txt
+          </cds-link>
+        </div>
+        <MarkdownViewer v-if="isOpen && content" :content="content" />
+      </div>
+      <p lang="la">Ex unitate vires</p>
     </cds-modal-body>
-    <cds-modal-footer>
-      <cds-modal-footer-button kind="secondary" data-modal-close="">Close</cds-modal-footer-button>
-    </cds-modal-footer>
   </cds-modal>
 </template>
 
 <style scoped lang="scss">
-cds-modal {
-  // Cool Gray に Carbon の青を少し混ぜたブルーグレー / Blue-gray: Cool Gray with a touch of Carbon's blue
-  --about-surface: color-mix(in srgb, var(--cds-layer-03) 50%, transparent);
-  // 既定のボタンは無彩色のグレーで浮くので、こちらも寄せる。
-  // The default button is a neutral gray that sticks out, so tint it as well.
-  --cds-button-secondary: color-mix(in srgb, var(--cds-layer-03) 60%, transparent);
-  --cds-button-secondary-hover: var(--cds-layer-03);
-  --cds-button-secondary-active: var(--cds-layer-02);
-}
-
-// ダイアログ本体は Shadow DOM の中。クラス名では届かないので part で触る。
-// The dialog lives in the shadow DOM, out of reach for class names; go through its part.
-cds-modal::part(dialog) {
-  background-color: color-mix(in srgb, var(--about-surface) 50%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-// CodeMirror の地を透過して、すりガラスを見せる。 / Let the frosted glass show through CodeMirror.
+// CodeMirror の地は --cds-background を見る。入力欄と同じ暗い面を敷いて、文字を読みやすくする。
+// The CodeMirror theme reads --cds-background; give it the same dark surface as the input fields.
 cds-modal-body {
-  --cds-background: transparent;
+  --cds-background: var(--modal-field);
   padding: var(--cds-spacing-05);
   padding-bottom: var(--cds-spacing-07);
   // --cds-layer-01: transparent;
+}
+
+cds-modal-body > * {
+  margin-bottom: var(--cds-spacing-03);
+}
+
+// cds-link は内部のテンプレートの改行が空白として残り、句読点の前が空く。flex にして前後の空白を落とす。
+// Line breaks in cds-link's own template leave a gap before punctuation; flex drops the surrounding whitespace.
+cds-callout-notification cds-link {
+  display: inline-flex;
+}
+
+.editor-frame {
+  border: 1px solid var(--cds-border-subtle-01);
+
+  &:focus-within {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+
+  &__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--cds-spacing-05);
+    min-height: var(--cds-spacing-08);
+    padding-inline: var(--cds-spacing-05);
+    border-bottom: 1px solid var(--cds-border-subtle-01);
+    background-color: var(--cds-layer-02);
+    font-size: var(--cds-label-01-font-size);
+    letter-spacing: var(--cds-label-01-letter-spacing);
+  }
+
+  &__name {
+    font-family: var(--cds-code-01-font-family, 'IBM Plex Mono', monospace);
+    color: var(--cds-text-secondary);
+  }
+
+  &__badge {
+    padding: var(--cds-spacing-01) var(--cds-spacing-03);
+    border-radius: 1rem;
+    background: var(--cds-layer-accent-01);
+    font-family: var(--cds-code-01-font-family, 'IBM Plex Mono', monospace);
+    color: var(--cds-text-primary);
+    white-space: nowrap;
+  }
 }
 </style>

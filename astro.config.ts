@@ -73,11 +73,18 @@ export default defineConfig({
     icon()
   ],
   vite: {
+    // Astro が既定でクライアントに渡すのは PUBLIC_ だけ。これが無いと VITE_* はアイランドの中で undefined になる。
+    // By default Astro only exposes PUBLIC_ to the client; without this, VITE_* is undefined inside islands.
+    envPrefix: ['PUBLIC_', 'VITE_'],
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
-      __BUILD_DATE__: JSON.stringify(new Date().toISOString())
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+      // vue-i18n の使わない機能をバンドルから外す。 / Drop unused vue-i18n features from the bundle.
+      __VUE_I18N_FULL_INSTALL__: false,
+      __VUE_I18N_LEGACY_API__: false,
+      __INTLIFY_PROD_DEVTOOLS__: false
     },
-    plugins: [glsl(), clientObfuscator()],
+    plugins: [glsl(), !import.meta.env.VITE_DISABLE_DEVTOOLS ? clientObfuscator() : undefined],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

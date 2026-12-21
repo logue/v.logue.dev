@@ -75,8 +75,7 @@ $details-width: 16rem;
   position: fixed;
   inset-block-end: $spacing-05;
   inset-inline-start: $spacing-05;
-  // UI シェルと同じ高さ / Same level as the UI shell
-  z-index: 8000;
+  z-index: 10000;
   display: flex;
   border: 1px solid var(--cds-border-subtle);
   background-color: color-mix(in srgb, var(--cds-background) 50%, transparent);

@@ -1,6 +1,7 @@
 import * as assets from './api/assets/[[path]]';
 import * as auth from './api/auth';
 import * as authCallback from './api/auth/callback';
+import * as contact from './api/contact';
 import * as vrm from './api/vrm/[avatar_id]';
 
 /** functions/ のハンドラーが使うコンテキスト / The context the handlers in functions/ rely on */
@@ -18,12 +19,18 @@ interface Route {
   // ハンドラーごとに Env の型が違うので、ここでは unknown で受ける。
   // Each handler has its own Env type, so they are accepted as unknown here.
   // onRequest は全メソッドを受ける。 / onRequest accepts every method.
-  handlers: { onRequest?: unknown; onRequestGet?: unknown; onRequestOptions?: unknown };
+  handlers: {
+    onRequest?: unknown;
+    onRequestGet?: unknown;
+    onRequestPost?: unknown;
+    onRequestOptions?: unknown;
+  };
 }
 
 const routes: Route[] = [
   { pattern: /^\/api\/auth\/?$/, params: () => ({}), handlers: auth },
   { pattern: /^\/api\/auth\/callback\/?$/, params: () => ({}), handlers: authCallback },
+  { pattern: /^\/api\/contact\/?$/, params: () => ({}), handlers: contact },
   {
     pattern: /^\/api\/vrm\/([^/]+)\/?$/,
     params: match => ({ avatar_id: match[1] ?? '' }),
@@ -50,6 +57,7 @@ export default {
 
       let handler = route.handlers.onRequest;
       if (request.method === 'GET') handler ??= route.handlers.onRequestGet;
+      if (request.method === 'POST') handler ??= route.handlers.onRequestPost;
       if (request.method === 'OPTIONS') handler ??= route.handlers.onRequestOptions;
       if (!handler) return new Response('Method Not Allowed', { status: 405 });
 

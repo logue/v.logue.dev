@@ -24,6 +24,11 @@ export default defineConfig({
     },
     env: {
       TOKEN_STORE: bindings.kv({ id: '01b23552477f4afbbb0243851543457a' }),
+      // お問い合わせフォームの転送先。宛先をここで 1 つに固定し、フォームからは変えられないようにする。
+      // Where the contact form is forwarded. Pinning the recipient here means the form can never change it.
+      // 宛先は Email Routing で認証済みのアドレスでなければならない。
+      // The address must be a verified Email Routing destination.
+      CONTACT_MAIL: bindings.sendEmail({ destinationAddress: 'logue@hotmail.co.jp' }),
       // 値は .dev.vars（ローカル）と `cf workers secrets`（本番）で管理する。
       // Values live in .dev.vars (local) and `cf workers secrets` (production).
       // ここに宣言したものは必須になり、未設定だとデプロイが失敗する。宣言しないとローカルでは読み込まれない。
@@ -31,7 +36,9 @@ export default defineConfig({
       ASSET_HOST: bindings.secret(),
       VROID_APP_ID: bindings.secret(),
       VROID_CLIENT_SECRET: bindings.secret(),
-      VROID_REFRESH_TOKEN: bindings.secret()
+      VROID_REFRESH_TOKEN: bindings.secret(),
+      // お問い合わせフォームの Turnstile / Turnstile for the contact form
+      TURNSTILE_SECRET_KEY: bindings.secret()
     }
   }
 });

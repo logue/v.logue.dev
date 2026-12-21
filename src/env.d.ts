@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_DISABLE_DEVTOOLS: string;
   /** VRoid HubのアバターID (必須) - URLの /characters/{id} の部分 */
   readonly VITE_VROID_AVATAR_ID: string;
+  /** お問い合わせフォームの Turnstile サイトキー（公開してよい値） */
+  readonly VITE_TURNSTILE_SITE_KEY: string;
 }
 
 // VROID_* / ASSET_HOST は Worker 側の環境変数。functions/ の Env 型を参照。 --- IGNORE ---
