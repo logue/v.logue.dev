@@ -97,7 +97,7 @@ pnpm run deploy      # ビルドして Cloudflare Workers にデプロイ
 
 | 変数                                                                       | 用途         | 置き場所                                       |
 | -------------------------------------------------------------------------- | ------------ | ---------------------------------------------- |
-| `VITE_VROID_AVATAR_ID`, `VITE_DISABLE_DEVTOOLS`                            | クライアント | `.env`（ビルド時に埋め込まれ、公開される）     |
+| `VITE_VROID_AVATAR_ID`                                                     | クライアント | `.env`（ビルド時に埋め込まれ、公開される）     |
 | `ASSET_HOST`, `VROID_APP_ID`, `VROID_CLIENT_SECRET`, `VROID_REFRESH_TOKEN` | Worker       | `.dev.vars`（ローカル）、Worker のシークレット |
 
 Worker のシークレットは `cloudflare.config.ts` にも宣言する。`.env` と `.dev.vars` はコミットしない。

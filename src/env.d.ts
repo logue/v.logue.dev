@@ -1,8 +1,6 @@
 /// <reference types="astro/client" />
 
 interface ImportMetaEnv {
-  /** 開発ツールをクラッシュさせる */
-  readonly VITE_DISABLE_DEVTOOLS: string;
   /** VRoid HubのアバターID (必須) - URLの /characters/{id} の部分 */
   readonly VITE_VROID_AVATAR_ID: string;
   /** お問い合わせフォームの Turnstile サイトキー（公開してよい値） */
