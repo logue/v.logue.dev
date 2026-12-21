@@ -101,10 +101,10 @@ watch(isOpen, open => {
     <cds-modal-body>
       <cds-callout-notification kind="info" :status-icon-description="t('contact.status.infoIcon')">
         <I18nT
+          class="cds--actionable-notification__subtitle"
           :i18n="composer"
           keypath="about.notice"
           tag="div"
-          class="cds--actionable-notification__subtitle"
         >
           <template #cds>
             <cds-link

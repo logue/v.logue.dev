@@ -7,8 +7,22 @@ import { iconSvg } from '@/services/icons';
 // ナビゲーションは src/data/navigation.yaml で管理する / Navigation lives in src/data/navigation.yaml
 const links = byId(await getCollection('navigation')).map(({ data }) => ({
   name: data.name,
-  url: data.url
+  url: data.url,
+  // リンク名は SVG に持たせる（href 付きの cds-icon-button はツールチップの文言をリンク名にしない）。
+  // The SVG carries the link's name; with href, cds-icon-button doesn't use the tooltip text for it.
+  svg:
+    data.icon &&
+    iconSvg(data.icon, {
+      slot: 'icon',
+      width: '20',
+      height: '20',
+      role: 'img',
+      'aria-hidden': 'false',
+      'aria-label': data.name
+    })
 }));
+const textLinks = links.filter(link => !link.svg);
+const iconLinks = links.filter(link => link.svg);
 
 const current = Astro.url.pathname;
 const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', height: '20' });
@@ -21,7 +35,7 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
     .ELF_LOADED
   </cds-header-name>
   <cds-header-nav menu-bar-label=".ELF_LOADED">
-    {links.map(link => (
+    {textLinks.map(link => (
       <cds-header-nav-item
         href={link.url}
         is-active={link.url === current ? '' : undefined}
@@ -32,7 +46,23 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
       </cds-header-nav-item>
     ))}
   </cds-header-nav>
+  <!-- icon のある項目はアイコンで右端に並べ、名前はツールチップで出す。狭い画面ではパネルに文字で出す。 --- IGNORE -->
+  <!-- Entries with an icon sit at the right edge with their name in a tooltip; on narrow screens the panel lists them as text. --- IGNORE -->
   <div class="cds--header__global">
+    {iconLinks.map((link, i) => (
+      <cds-icon-button
+        class="icon-link"
+        align={i === iconLinks.length - 1 ? 'bottom-end' : 'bottom'}
+        href={link.url}
+        kind="ghost"
+        link-role="link"
+        size="lg"
+        disabled={link.url ? undefined : ''}
+      >
+        <Fragment set:html={link.svg} />
+        <span slot="tooltip-content">{link.name}</span>
+      </cds-icon-button>
+    ))}
     <cds-header-global-action
       aria-label="Menu"
       panel-id="nav-switcher-panel"
@@ -60,6 +90,7 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
 
 <script>
   // 使う要素だけ読み込む / Import only the elements we use
+  import '@carbon/web-components/es/components/icon-button/icon-button.js';
   import '@carbon/web-components/es/components/ui-shell/header.js';
   import '@carbon/web-components/es/components/ui-shell/header-name.js';
   import '@carbon/web-components/es/components/ui-shell/header-nav.js';
@@ -108,8 +139,8 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
   }
 
   cds-header-nav-item::part(link):hover {
-    color: var(--color-red);
-    text-shadow: 0 0 8px var(--color-red);
+    color: var(--cds-link-primary-hover);
+    text-shadow: 0 0 8px var(--cds-link-primary);
   }
 
   // Carbon のこれらの要素は disabled に対応していないので、見た目はここで、操作の無効化は inert で行う。
@@ -125,12 +156,30 @@ const switcherIcon = iconSvg('carbon:switcher', { slot: 'icon', width: '20', hei
     fill: inherit;
   }
 
-  // ヘッダーナビは 66rem（Carbon の lg）未満で消えるので、そのときだけスイッチャーを出す。
-  // 領域ごと消さないと、余白を取ってナビが右端に寄らない。
-  // The header nav hides below 66rem (Carbon lg); show the switcher only then.
-  // Hide the whole area, or it takes the free space and keeps the nav off the right edge.
+  // 文字のリンクと同じ色で光らせる / Same hover glow as the text links
+  .icon-link:is(:hover, :focus-within) :global(svg) {
+    color: var(--cds-link-primary-hover);
+    filter: drop-shadow(0 0 8px var(--cds-link-primary));
+  }
+
+  // ヘッダーナビは 66rem（Carbon の lg）未満で消えるので、そのときだけスイッチャーを出し、アイコンのリンクはパネルに任せる。
+  // The header nav hides below 66rem (Carbon lg); show the switcher only then, and leave the icon links to its panel.
+  .icon-link {
+    display: none;
+  }
+
   @include breakpoint.breakpoint('lg') {
-    .cds--header__global,
+    .icon-link {
+      display: block;
+    }
+
+    // 領域は flex: 1 で広がるので、余白はナビに譲って右端に寄せる。
+    // The area grows with flex: 1; leave the free space to the nav so both stay at the right edge.
+    .cds--header__global {
+      flex: none;
+    }
+
+    cds-header-global-action,
     cds-header-panel {
       display: none;
     }
