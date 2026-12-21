@@ -89,7 +89,7 @@ const handleAccess = () => {
   align-items: center;
   justify-content: center;
   // UI シェル（z-index 8000）よりも前に出る。 / Above the UI shell (z-index 8000).
-  z-index: 9000;
+  z-index: 9002;
   // 誰よりも前に立ちたいという、浅ましい自己主張。
   // A shallow self-assertion of wanting to stand in front of everyone.
 

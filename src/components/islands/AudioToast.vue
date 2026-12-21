@@ -75,7 +75,9 @@ $details-width: 16rem;
   position: fixed;
   inset-block-end: $spacing-05;
   inset-inline-start: $spacing-05;
-  z-index: 10000;
+  // Carbonのダイアログのバックドロップよりも手前にしたいが、カバーよりも後ろにしたい
+  // I want it to appear in front of the Carbon dialog backdrop, but behind the cover.
+  z-index: 9001;
   display: flex;
   border: 1px solid var(--cds-border-subtle);
   background-color: color-mix(in srgb, var(--cds-background) 50%, transparent);

@@ -6,6 +6,8 @@ import { I18nT } from 'vue-i18n';
 import { composer, locale, restoreLocale, t } from '@/i18n';
 import { $accessGranted } from '@/stores/audio';
 
+import '@carbon/web-components/es/components/icon-indicator/index.js';
+
 // CodeMirror は重いので、開かれるまで読み込まない。開かない人の帯域まで奪う趣味はない。
 // CodeMirror is heavy, so don't load it until opened. No point taxing those who never look.
 // lang-markdown も CodeMirror 本体を連れてくるので、まとめて遅延させる。
@@ -136,7 +138,13 @@ watch(isOpen, open => {
         </div>
         <MarkdownViewer v-if="isOpen && content" :content="content" />
       </div>
-      <p lang="la">Ex unitate vires</p>
+      <cds-icon-indicator
+        kind="informative"
+        label="Anima Ex Machina"
+        size="20"
+        align="right"
+        icon-description="Icon"
+      />
     </cds-modal-body>
   </cds-modal>
 </template>
