@@ -4,7 +4,7 @@ import type { MessageSchema } from './en';
 const ja: MessageSchema = {
   contact: {
     title: 'お問い合わせ',
-    lead: 'フルリモート・IC（個人貢献者）・文面でのやり取りを前提にしています。先に以下を教えていただけると、早くお返事できます。',
+    lead: 'フルリモート・文面でのやり取りを前提にしています。',
     draftNotice:
       '入力内容は、送信するまでお使いのブラウザー内（ローカルストレージ）にのみ保存され、サーバーには保存されません。送信が完了すると、保存した内容は削除されます。',
     language: '言語',
@@ -12,52 +12,30 @@ const ja: MessageSchema = {
     fields: {
       name: 'お名前',
       email: 'メールアドレス',
-      company: '会社名',
-      companyUrl: '会社のサイト',
-      location: '本社の所在地',
-      employment: '雇用形態',
-      remote: '働き方',
-      business: '担当するのはどんな仕事ですか',
-      writtenFirst: '最初のやり取りは文面（メールやチャット）で構いません。',
+      url: 'URL',
       message: '本文'
-    },
-    locationHelp: '住所',
-    options: {
-      employment: {
-        'full-time': '正社員',
-        contract: '業務委託（直接契約）',
-        contractor: 'EOR・エージェント経由',
-        other: 'その他'
-      },
-      remote: {
-        'fully-remote': 'フルリモート',
-        'monthly-office': '月数回の出社',
-        'weekly-office': '毎週出社',
-        onsite: '客先常駐'
-      },
-      business: {
-        product: '自社プロダクト',
-        'contract-dev': '受託開発',
-        staffing: '人材派遣・SES',
-        other: 'その他'
-      }
     },
     invalid: {
       name: 'お名前を入力してください。',
       email: 'メールアドレスを正しく入力してください。',
-      company: '会社名を入力してください。',
-      companyUrl: 'https:// から始まる URL を入力してください。',
-      employment: '雇用形態を選んでください。',
-      remote: '働き方を選んでください。',
-      business: '事業の形を選んでください。',
+      url: 'https:// から始まる URL を入力してください。',
       message: '本文を入力してください。'
     },
     confirm: {
       title: '入力内容の確認',
-      lead: 'まだ送信されていません。以下の内容でよろしければ「送信」を押してください。',
-      empty: '未入力',
-      yes: 'はい',
-      no: 'いいえ'
+      lead: 'まだ送信されていません。以下が実際に送られるメールの原文です。よろしければ「送信」を押してください。',
+      subject: '題名',
+      body: '本文',
+      check: '上記の内容で間違いありません。',
+      checkHelp: 'チェックすると「送信」を押せるようになります。'
+    },
+    ai: {
+      label: 'AI による提案',
+      empty: 'AI による提案は準備中です。',
+      about: 'AI による提案について',
+      description:
+        'より伝わりやすい文面を AI が提案します。使用を選ばない限り、元の文面が送信されます。',
+      use: 'AI の提案を使用する'
     },
     actions: {
       close: '閉じる',

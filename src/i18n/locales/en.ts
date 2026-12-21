@@ -5,7 +5,7 @@
 const en = {
   contact: {
     title: 'Contact',
-    lead: 'I work fully remote, as an individual contributor, and prefer written communication. A few answers up front help me reply sooner.',
+    lead: 'I work fully remote and prefer written communication.',
     draftNotice:
       'Until you send it, what you type is saved only in this browser (local storage). It is not stored on the server, and the saved copy is deleted once your message is sent.',
     language: 'Language',
@@ -13,52 +13,30 @@ const en = {
     fields: {
       name: 'Name',
       email: 'Email',
-      company: 'Company',
-      companyUrl: 'Company website',
-      location: 'Headquarters location',
-      employment: 'Employment type',
-      remote: 'Work style',
-      business: 'Who owns the product I would work on?',
-      writtenFirst: 'The first conversations can happen in writing (email or chat).',
+      url: 'URL',
       message: 'Message'
-    },
-    locationHelp: 'Country and city.',
-    options: {
-      employment: {
-        'full-time': 'Full-time employee',
-        contract: 'Contract, direct',
-        contractor: 'Contractor via EOR or agency',
-        other: 'Other'
-      },
-      remote: {
-        'fully-remote': 'Fully remote',
-        'monthly-office': 'Office a few times a month',
-        'weekly-office': 'Office every week',
-        onsite: 'On-site at a client'
-      },
-      business: {
-        product: 'Own product',
-        'contract-dev': 'Contract development',
-        staffing: 'Staffing, SES or dispatch',
-        other: 'Other'
-      }
     },
     invalid: {
       name: 'Enter your name.',
       email: 'Enter a valid email address.',
-      company: 'Enter your company.',
-      companyUrl: 'Enter a URL starting with https://.',
-      employment: 'Choose an employment type.',
-      remote: 'Choose a work style.',
-      business: 'Choose a business type.',
+      url: 'Enter a URL starting with https://.',
       message: 'Write a message.'
     },
     confirm: {
       title: 'Confirm your message',
-      lead: 'Nothing has been sent yet. Check the details below, then press Send.',
-      empty: 'Not provided',
-      yes: 'Yes',
-      no: 'No'
+      lead: 'This is the exact email that will be sent. Nothing has been sent yet; if it looks right, press Send.',
+      subject: 'Subject',
+      body: 'Body',
+      check: 'I have checked the email above.',
+      checkHelp: 'Tick this to enable the Send button.'
+    },
+    ai: {
+      label: 'AI suggestion',
+      empty: 'AI suggestions are not available yet.',
+      about: 'About the AI suggestion',
+      description:
+        'AI suggests a clearer version of your message. Your original is sent unless you choose to use the suggestion.',
+      use: 'Use the AI suggestion'
     },
     actions: {
       close: 'Close',

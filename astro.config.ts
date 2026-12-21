@@ -73,6 +73,9 @@ export default defineConfig({
     icon()
   ],
   vite: {
+    // Astro が既定でクライアントに渡すのは PUBLIC_ だけ。これが無いと VITE_* はアイランドの中で undefined になる。
+    // By default Astro only exposes PUBLIC_ to the client; without this, VITE_* is undefined inside islands.
+    envPrefix: ['PUBLIC_', 'VITE_'],
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
       __BUILD_DATE__: JSON.stringify(new Date().toISOString()),

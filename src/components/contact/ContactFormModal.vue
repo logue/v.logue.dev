@@ -4,7 +4,8 @@ import { computed, useTemplateRef, watch } from 'vue';
 import ContactLocaleSelect from '@/components/contact/ContactLocaleSelect.vue';
 import { locale, t } from '@/i18n';
 import {
-  CONTACT_OPTIONS,
+  CONTACT_LIMITS,
+  normalizeContact,
   validateContact,
   type ContactValues,
   type InvalidFields
@@ -37,26 +38,17 @@ const hasInvalid = computed(() => Object.keys(invalid.value).length > 0);
  */
 const read = (name: keyof ContactValues): string => {
   const el = form.value?.querySelector<HTMLElement & { value?: string }>(`[data-field="${name}"]`);
-  return (el?.value ?? '').trim();
+  return el?.value ?? '';
 };
 
-const isChecked = (name: keyof ContactValues): boolean =>
-  form.value?.querySelector<HTMLElement & { checked?: boolean }>(`[data-field="${name}"]`)
-    ?.checked === true;
-
-const collect = (): ContactValues => ({
-  name: read('name'),
-  email: read('email'),
-  company: read('company'),
-  companyUrl: read('companyUrl'),
-  location: read('location'),
-  employment: read('employment'),
-  remote: read('remote'),
-  business: read('business'),
-  writtenFirst: isChecked('writtenFirst'),
-  message: read('message'),
-  website: read('website')
-});
+const collect = (): ContactValues =>
+  normalizeContact({
+    name: read('name'),
+    email: read('email'),
+    url: read('url'),
+    message: read('message'),
+    website: read('website')
+  });
 
 /** 書きかけの内容を Carbon の要素に戻す。 / Put a saved draft back into the Carbon elements. */
 const restoreDraft = () => {
@@ -64,7 +56,7 @@ const restoreDraft = () => {
   if (!draft) return;
   for (const [name, value] of Object.entries(draft)) {
     const el = form.value?.querySelector(`[data-field="${name}"]`);
-    if (el) Object.assign(el, typeof value === 'boolean' ? { checked: value } : { value });
+    if (el) Object.assign(el, { value });
   }
 };
 
@@ -100,8 +92,6 @@ const review = () => {
     <cds-modal-body>
       <ContactLocaleSelect class="contact-locale" />
 
-      <!-- ラジオボタンとチェックボックスは input を外に出さないので、Carbon のイベントでも保存する。 -->
-      <!-- Radio buttons and checkboxes don't let input events out, so save on Carbon's events as well. -->
       <form
         :key="revision"
         ref="form"
@@ -109,8 +99,6 @@ const review = () => {
         novalidate
         @submit.prevent="review"
         @input="saveDraft(collect())"
-        @cds-radio-button-group-changed="saveDraft(collect())"
-        @cds-checkbox-changed="saveDraft(collect())"
       >
         <p class="contact__lead">{{ t('contact.lead') }}</p>
         <!-- 出しっぱなしの案内なので、既定で有効なフォーカス移動と Esc で閉じる動作は切る。 -->
@@ -144,87 +132,21 @@ const review = () => {
           :invalid-text="t('contact.invalid.email')"
         />
         <cds-text-input
-          name="company"
-          data-field="company"
-          :label="t('contact.fields.company')"
-          required=""
-          autocomplete="organization"
-          :invalid="invalid.company || undefined"
-          :invalid-text="t('contact.invalid.company')"
-        />
-        <cds-text-input
           type="url"
-          name="companyUrl"
-          data-field="companyUrl"
-          :label="t('contact.optional', { label: t('contact.fields.companyUrl') })"
-          :invalid="invalid.companyUrl || undefined"
-          :invalid-text="t('contact.invalid.companyUrl')"
+          name="url"
+          data-field="url"
+          :label="t('contact.optional', { label: t('contact.fields.url') })"
+          autocomplete="url"
+          placeholder="https://"
+          :invalid="invalid.url || undefined"
+          :invalid-text="t('contact.invalid.url')"
         />
-        <cds-text-input
-          name="location"
-          data-field="location"
-          :label="t('contact.optional', { label: t('contact.fields.location') })"
-          :helper-text="t('contact.locationHelp')"
-        />
-
-        <cds-radio-button-group
-          name="employment"
-          data-field="employment"
-          :legend-text="t('contact.fields.employment')"
-          orientation="vertical"
-          :invalid="invalid.employment || undefined"
-          :invalid-text="t('contact.invalid.employment')"
-        >
-          <cds-radio-button
-            v-for="value in CONTACT_OPTIONS.employment"
-            :key="value"
-            :value="value"
-            :label-text="t(`contact.options.employment.${value}`)"
-          />
-        </cds-radio-button-group>
-
-        <cds-radio-button-group
-          name="remote"
-          data-field="remote"
-          :legend-text="t('contact.fields.remote')"
-          orientation="vertical"
-          :invalid="invalid.remote || undefined"
-          :invalid-text="t('contact.invalid.remote')"
-        >
-          <cds-radio-button
-            v-for="value in CONTACT_OPTIONS.remote"
-            :key="value"
-            :value="value"
-            :label-text="t(`contact.options.remote.${value}`)"
-          />
-        </cds-radio-button-group>
-
-        <cds-radio-button-group
-          name="business"
-          data-field="business"
-          :legend-text="t('contact.fields.business')"
-          orientation="vertical"
-          :invalid="invalid.business || undefined"
-          :invalid-text="t('contact.invalid.business')"
-        >
-          <cds-radio-button
-            v-for="value in CONTACT_OPTIONS.business"
-            :key="value"
-            :value="value"
-            :label-text="t(`contact.options.business.${value}`)"
-          />
-        </cds-radio-button-group>
-
-        <cds-checkbox name="writtenFirst" data-field="writtenFirst">{{
-          t('contact.fields.writtenFirst')
-        }}</cds-checkbox>
-
         <cds-textarea
           name="message"
           data-field="message"
           :label="t('contact.fields.message')"
           rows="6"
-          max-count="5000"
+          :max-count="CONTACT_LIMITS.message"
           enable-counter=""
           required=""
           :invalid="invalid.message || undefined"

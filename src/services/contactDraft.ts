@@ -1,4 +1,4 @@
-import { CONTACT_OPTIONS, type ContactValues } from '@/services/contact';
+import type { ContactValues } from '@/services/contact';
 
 /**
  * 書きかけのお問い合わせ。このブラウザーの localStorage にだけ置き、送信できたら消す。
@@ -30,19 +30,11 @@ export const loadDraft = (): ContactDraft | undefined => {
   if (!stored || typeof stored !== 'object') return undefined;
 
   const text = (value: unknown) => (typeof value === 'string' ? value : '');
-  const option = (options: readonly string[], value: unknown) =>
-    options.find(candidate => candidate === value) ?? '';
 
   return {
     name: text(stored.name),
     email: text(stored.email),
-    company: text(stored.company),
-    companyUrl: text(stored.companyUrl),
-    location: text(stored.location),
-    employment: option(CONTACT_OPTIONS.employment, stored.employment),
-    remote: option(CONTACT_OPTIONS.remote, stored.remote),
-    business: option(CONTACT_OPTIONS.business, stored.business),
-    writtenFirst: stored.writtenFirst === true,
+    url: text(stored.url),
     message: text(stored.message)
   };
 };

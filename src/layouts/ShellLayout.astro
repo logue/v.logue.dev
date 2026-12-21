@@ -116,6 +116,7 @@ const audioIcons = {
     <script>
       // アイランドが使う要素。SSR で HTMLElement が要らないよう、アイランドではなくここで読み込む。
       // Elements used by the islands; imported here rather than in the islands so SSR never needs HTMLElement.
+      import '@carbon/web-components/es/components/ai-label/ai-label.js';
       import '@carbon/web-components/es/components/button/button.js';
       import '@carbon/web-components/es/components/checkbox/checkbox.js';
       import '@carbon/web-components/es/components/inline-loading/inline-loading.js';
@@ -129,8 +130,6 @@ const audioIcons = {
       import '@carbon/web-components/es/components/modal/modal-heading.js';
       import '@carbon/web-components/es/components/notification/callout-notification.js';
       import '@carbon/web-components/es/components/notification/inline-notification.js';
-      import '@carbon/web-components/es/components/radio-button/radio-button.js';
-      import '@carbon/web-components/es/components/radio-button/radio-button-group.js';
       import '@carbon/web-components/es/components/select/select.js';
       import '@carbon/web-components/es/components/select/select-item.js';
       import '@carbon/web-components/es/components/text-input/text-input.js';

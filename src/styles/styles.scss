@@ -34,6 +34,9 @@
   --cds-text-inverse: #{colors.$cool-gray-10};
   --cds-icon-inverse: #{colors.$cool-gray-10};
   --cds-border-subtle: #{colors.$cool-gray-80};
+  // theme() はボタンのトークンを出力しないので、無効時だけ白テーマの明るい灰色になる。Gray 100 の値を入れる。
+  // theme() emits no button tokens, so disabled buttons fall back to the white theme's light gray. Use Gray 100's value.
+  --cds-button-disabled: rgba(141, 141, 141, 0.3);
 
   // --- 本文用アクセントカラー / Accent colors ---
   --color-green: #{colors.$green-20};

@@ -3,8 +3,7 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useTurnstile } from '@/composables/useTurnstile';
 import { locale, t, type Locale } from '@/i18n';
-
-import type { ContactValues, ValidatedField } from '@/services/contact';
+import { buildContactMail, type ContactValues, type ValidatedField } from '@/services/contact';
 
 const { open, values = undefined } = defineProps<{
   open: boolean;
@@ -38,6 +37,17 @@ const CHALLENGE_LANGUAGES: Record<Locale, string> = { en: 'en', ja: 'ja', 'zh-Ha
 const status = shallowRef<Status>('idle');
 const errorKey = shallowRef<ErrorKey>('server');
 
+/**
+ * 内容を確かめたか。「確認する」と「送信」は同じ位置に出るので、連打でそのまま送られないよう、チェックするまで送信を無効にする。
+ * Whether the visitor has checked the email. "Review" and "Send" share the same spot,
+ * so Send stays disabled until this is ticked, or repeated clicks would send right away.
+ */
+const confirmed = shallowRef(false);
+
+const handleConfirm = (event: Event) => {
+  confirmed.value = (event as CustomEvent<{ checked: boolean }>).detail.checked;
+};
+
 const challenge = useTemplateRef<HTMLDivElement>('challenge');
 const turnstile = useTurnstile(challenge, 'contact');
 
@@ -46,36 +56,29 @@ const fail = (key: ErrorKey) => {
   status.value = 'error';
 };
 
-/** 選択肢の値を表示名にする。 / Turn an option value into its label. */
-const optionLabel = (group: 'employment' | 'remote' | 'business', value: string) =>
-  t(`contact.options.${group}.${value}`);
+/** 実際に送られるメール。サーバーも同じ関数で組み立てる。 / The email as sent; the server builds it with the same function. */
+const mail = computed(() => (values ? buildContactMail(values) : { subject: '', text: '' }));
 
-const rows = computed(() => {
-  if (!values) return [];
-  const v = values;
-  return [
-    { key: 'name', value: v.name },
-    { key: 'email', value: v.email },
-    { key: 'company', value: v.company },
-    { key: 'companyUrl', value: v.companyUrl },
-    { key: 'location', value: v.location },
-    { key: 'employment', value: optionLabel('employment', v.employment) },
-    { key: 'remote', value: optionLabel('remote', v.remote) },
-    { key: 'business', value: optionLabel('business', v.business) },
-    { key: 'writtenFirst', value: t(`contact.confirm.${v.writtenFirst ? 'yes' : 'no'}`) },
-    { key: 'message', value: v.message }
-  ].map(({ key, value }) => ({
-    key,
-    label: t(`contact.fields.${key}`),
-    value: value || t('contact.confirm.empty')
-  }));
-});
+/**
+ * AI が提案する本文。生成はまだ実装していないので、いつも空。
+ * TODO: 実装するときは、useSuggestion が true なら提案のほうを送る。
+ * The body suggested by AI. Generation is not implemented yet, so it is always empty.
+ * TODO: once implemented, send the suggestion instead when useSuggestion is true.
+ */
+const suggestion = shallowRef('');
+const useSuggestion = shallowRef(false);
+
+const handleUseSuggestion = (event: Event) => {
+  useSuggestion.value = (event as CustomEvent<{ checked: boolean }>).detail.checked;
+};
 
 watch(
   () => open,
   async isOpen => {
     if (!isOpen) return;
     status.value = 'idle';
+    // 開くたびに確かめ直してもらう。 / Ask again every time it opens.
+    confirmed.value = false;
     try {
       await turnstile.mount(CHALLENGE_LANGUAGES[locale.value]);
     } catch (e) {
@@ -86,7 +89,7 @@ watch(
 );
 
 const send = async () => {
-  if (!values || status.value === 'sending') return;
+  if (!values || !confirmed.value || status.value === 'sending') return;
   if (!turnstile.token.value) return fail('challengeMissing');
 
   status.value = 'sending';
@@ -165,14 +168,48 @@ const handleClosed = () => {
       <div v-show="status !== 'sent'" class="confirm">
         <p class="confirm__lead">{{ t('contact.confirm.lead') }}</p>
 
-        <dl class="confirm__list">
-          <div v-for="row in rows" :key="row.key" class="confirm__row">
-            <dt class="confirm__label">{{ row.label }}</dt>
-            <dd class="confirm__value">{{ row.value }}</dd>
-          </div>
-        </dl>
+        <cds-text-input readonly="" :label="t('contact.confirm.subject')" :value="mail.subject" />
+        <cds-textarea readonly="" rows="10" :label="t('contact.confirm.body')" :value="mail.text" />
+
+        <cds-textarea
+          readonly=""
+          rows="6"
+          :label="t('contact.ai.label')"
+          :placeholder="t('contact.ai.empty')"
+          :value="suggestion"
+        >
+          <!-- eslint-disable vue/no-deprecated-slot-attribute -- These are Web Components slots, not Vue slots. -->
+          <cds-ai-label
+            slot="ai-label"
+            alignment="left-start"
+            :button-label="t('contact.ai.about')"
+          >
+            <p slot="body-text">{{ t('contact.ai.description') }}</p>
+          </cds-ai-label>
+          <!-- eslint-enable vue/no-deprecated-slot-attribute -->
+        </cds-textarea>
+        <!-- 提案がないうちは選べない。 / Not selectable until there is a suggestion. -->
+        <cds-checkbox
+          :checked="useSuggestion || undefined"
+          :disabled="!suggestion || undefined"
+          @cds-checkbox-changed="handleUseSuggestion"
+        >
+          {{ t('contact.ai.use') }}
+        </cds-checkbox>
 
         <div ref="challenge" class="confirm__challenge" />
+
+        <!-- 無効なボタンは読み上げられないので、条件は補助テキストで伝える。 -->
+        <!-- Screen readers skip disabled buttons, so the helper text states the condition. -->
+        <cds-checkbox
+          data-field="confirmed"
+          :checked="confirmed || undefined"
+          :disabled="status === 'sending' || undefined"
+          :helper-text="t('contact.confirm.checkHelp')"
+          @cds-checkbox-changed="handleConfirm"
+        >
+          {{ t('contact.confirm.check') }}
+        </cds-checkbox>
 
         <cds-inline-notification
           v-if="status === 'error'"
@@ -199,7 +236,12 @@ const handleClosed = () => {
       <cds-inline-loading v-if="status === 'sending'" status="active" aria-live="polite">
         {{ t('contact.status.sending') }}
       </cds-inline-loading>
-      <cds-modal-footer-button v-else-if="status !== 'sent'" kind="primary" @click="send">
+      <cds-modal-footer-button
+        v-else-if="status !== 'sent'"
+        kind="primary"
+        :disabled="!confirmed || undefined"
+        @click="send"
+      >
         {{ t('contact.actions.send') }}
       </cds-modal-footer-button>
     </cds-modal-footer>
@@ -216,33 +258,6 @@ const handleClosed = () => {
 
 .confirm__lead {
   color: var(--cds-text-secondary);
-}
-
-.confirm__list {
-  border-block-start: 1px solid var(--cds-border-subtle-01);
-}
-
-.confirm__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--cds-spacing-02) var(--cds-spacing-05);
-  padding-block: var(--cds-spacing-04);
-  border-block-end: 1px solid var(--cds-border-subtle-01);
-
-  @media (width < 42rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.confirm__label {
-  color: var(--cds-text-secondary);
-}
-
-.confirm__value {
-  // 本文の改行はそのまま見せ、長い URL は折り返す。
-  // Keep line breaks in the message, and wrap long URLs.
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .confirm__challenge {
