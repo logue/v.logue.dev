@@ -2,6 +2,13 @@ import type { MessageSchema } from './en';
 
 /** 中国語（簡体字）の文言 / Simplified Chinese messages */
 const zhHans: MessageSchema = {
+  about: {
+    title: '关于',
+    notice: '本网站使用 {cds} 构建，并基本符合 {wcag}。',
+    actions: {
+      close: '关闭'
+    }
+  },
   contact: {
     title: '联系我',
     lead: '我以完全远程的方式工作，并倾向于书面沟通。',
@@ -11,9 +18,11 @@ const zhHans: MessageSchema = {
     optional: '{label}（选填）',
     fields: {
       name: '姓名',
+      name_placeholder: '张三',
       email: '电子邮箱',
       url: 'URL',
-      message: '留言内容'
+      message: '留言内容',
+      message_placeholder: '请说明需求、相关仓库或链接，以及期望的时间范围。'
     },
     invalid: {
       name: '请输入您的姓名。',

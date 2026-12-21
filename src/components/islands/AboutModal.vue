@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { defineAsyncComponent, h, onMounted, onUnmounted, shallowRef, watch } from 'vue';
 
+import { I18nT } from 'vue-i18n';
+
+import { composer, locale, restoreLocale, t } from '@/i18n';
 import { $accessGranted } from '@/stores/audio';
 
 // CodeMirror は重いので、開かれるまで読み込まない。開かない人の帯域まで奪う趣味はない。
@@ -54,6 +57,7 @@ const handleHashChange = () => {
 };
 
 onMounted(() => {
+  restoreLocale();
   // 再読み込みなどで残ったハッシュは捨てる。初期状態は必ず閉じている。
   // Discard a hash left over from a reload. The initial state is always closed.
   reset();
@@ -86,20 +90,53 @@ watch(isOpen, open => {
     full-width=""
     size="md"
     :open="isOpen || undefined"
-    aria-label="About"
+    :lang="locale"
+    :aria-label="t('about.title')"
     @cds-modal-closed="reset"
   >
     <cds-modal-header>
-      <cds-modal-close-button close-button-label="Close" />
-      <cds-modal-heading>About</cds-modal-heading>
+      <cds-modal-close-button :close-button-label="t('about.actions.close')" />
+      <cds-modal-heading>{{ t('about.title') }}</cds-modal-heading>
     </cds-modal-header>
     <cds-modal-body>
+      <cds-callout-notification kind="info" :status-icon-description="t('contact.status.infoIcon')">
+        <I18nT
+          :i18n="composer"
+          keypath="about.notice"
+          tag="div"
+          class="cds--actionable-notification__subtitle"
+        >
+          <template #cds>
+            <cds-link
+              href="https://www.carbondesignsystem.com/"
+              inline
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Carbon Design System
+            </cds-link>
+          </template>
+          <template #wcag>
+            <cds-link
+              href="https://www.w3.org/TR/2018/REC-WCAG21-20180605/"
+              inline
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WCAG 2.1
+            </cds-link>
+          </template>
+        </I18nT>
+      </cds-callout-notification>
       <div class="editor-frame">
         <div class="editor-frame__bar">
-          <span id="file-name" class="editor-frame__name">llms.txt</span>
+          <cds-link id="file-name" class="editor-frame__name" href="/llms.txt" target="_blank">
+            llms.txt
+          </cds-link>
         </div>
         <MarkdownViewer v-if="isOpen && content" :content="content" />
       </div>
+      <p lang="la">Ex unitate vires</p>
     </cds-modal-body>
   </cds-modal>
 </template>
@@ -114,8 +151,17 @@ cds-modal-body {
   // --cds-layer-01: transparent;
 }
 
+cds-modal-body > * {
+  margin-bottom: var(--cds-spacing-03);
+}
+
+// cds-link は内部のテンプレートの改行が空白として残り、句読点の前が空く。flex にして前後の空白を落とす。
+// Line breaks in cds-link's own template leave a gap before punctuation; flex drops the surrounding whitespace.
+cds-callout-notification cds-link {
+  display: inline-flex;
+}
+
 .editor-frame {
-  padding-bottom: var(--cds-spacing-07);
   border: 1px solid var(--cds-border-subtle-01);
 
   &:focus-within {

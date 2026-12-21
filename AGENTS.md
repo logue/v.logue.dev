@@ -54,7 +54,7 @@ Use `vp toolchain` to inspect tool versions and relationships, or `vp toolchain 
 
 - Vue islands use `<script setup lang="ts">` (Vapor mode is not used with `@astrojs/vue`). Do not weaken TypeScript strictness.
 - Pages are `src/pages/*.astro`; the shared frame is `src/layouts/ShellLayout.astro`. Static parts are `.astro` components in `src/components`; client-side Vue islands live in `src/components/islands`. Logic extracted from islands goes in `src/composables`, stores in `src/stores`.
-- Sub-components of an island go in a feature directory (e.g. `src/components/contact`). Translations (vue-i18n) live in `src/i18n/locales`; `en.ts` defines the schema the other locales must match. Only the contact form is translated so far.
+- Sub-components of an island go in a feature directory (e.g. `src/components/contact`). Translations (vue-i18n) live in `src/i18n/locales`; `en.ts` defines the schema the other locales must match. Only the contact form and the About modal are translated so far.
 - Colors: use Carbon tokens (`--cds-*`) for everything except the accent colors and fonts defined in `src/styles/styles.scss`.
 - Import Carbon web components per element (e.g. `@carbon/web-components/es/components/ui-shell/header.js`), not the whole package.
 - Render icons at build time with `src/services/icons.ts` (Iconify); do not ship icon sets to the client.

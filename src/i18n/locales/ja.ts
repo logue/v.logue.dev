@@ -2,6 +2,13 @@ import type { MessageSchema } from './en';
 
 /** 日本語の文言 / Japanese messages */
 const ja: MessageSchema = {
+  about: {
+    title: 'About',
+    notice: 'このサイトは、{cds}で構築されており、概ね{wcag}に準拠しています。',
+    actions: {
+      close: '閉じる'
+    }
+  },
   contact: {
     title: 'お問い合わせ',
     lead: 'フルリモート・文面でのやり取りを前提にしています。',
@@ -11,9 +18,11 @@ const ja: MessageSchema = {
     optional: '{label}（任意）',
     fields: {
       name: 'お名前',
+      name_placeholder: '山田　太郎',
       email: 'メールアドレス',
       url: 'URL',
-      message: '本文'
+      message: '本文',
+      message_placeholder: 'ご用件・対象リポジトリやURL・ご希望の時期などをお書きください。'
     },
     invalid: {
       name: 'お名前を入力してください。',

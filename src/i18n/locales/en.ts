@@ -3,6 +3,13 @@
  * English messages. Other locales must match this shape (MessageSchema), so type checking catches missing keys.
  */
 const en = {
+  about: {
+    title: 'About',
+    notice: 'This site is built using the {cds} and is largely compliant with {wcag}.',
+    actions: {
+      close: 'Close'
+    }
+  },
   contact: {
     title: 'Contact',
     lead: 'I work fully remote and prefer written communication.',
@@ -12,9 +19,11 @@ const en = {
     optional: '{label} (optional)',
     fields: {
       name: 'Name',
+      name_placeholder: 'Jane Doe',
       email: 'Email',
       url: 'URL',
-      message: 'Message'
+      message: 'Message',
+      message_placeholder: 'Share your context, repo or URL, and timeline.'
     },
     invalid: {
       name: 'Enter your name.',

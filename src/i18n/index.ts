@@ -1,4 +1,4 @@
-import { createI18n } from 'vue-i18n';
+import { createI18n, type Composer } from 'vue-i18n';
 
 import en from './locales/en';
 import ja from './locales/ja';
@@ -29,6 +29,9 @@ const i18n = createI18n({
 });
 
 export const { t, locale } = i18n.global;
+
+/** app.use() をしていないので、<I18nT> にはこれを i18n として渡す。型は <I18nT> が求める緩いものに合わせる。 / Without app.use(), <I18nT> needs this passed as its i18n prop; widened to the type it expects. */
+export const composer = i18n.global as unknown as Composer;
 
 /** 言語タグを対応言語に読み替える。zh-CN も zh-TW も簡体字にする。 / Map a language tag to a supported locale; every zh-* becomes Simplified Chinese. */
 const matchLocale = (tag: string | null): Locale | undefined => {

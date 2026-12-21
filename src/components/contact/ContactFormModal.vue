@@ -113,6 +113,7 @@ const review = () => {
         />
 
         <cds-text-input
+          :placeholder="t('contact.fields.name_placeholder')"
           name="name"
           :label="t('contact.fields.name')"
           required=""
@@ -122,6 +123,7 @@ const review = () => {
           data-field="name"
         />
         <cds-text-input
+          placeholder="mail@example.com"
           type="email"
           name="email"
           :label="t('contact.fields.email')"
@@ -142,6 +144,7 @@ const review = () => {
           data-field="url"
         />
         <cds-textarea
+          :placeholder="t('contact.fields.message_placeholder')"
           name="message"
           :label="t('contact.fields.message')"
           rows="6"
