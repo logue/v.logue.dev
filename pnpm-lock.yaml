@@ -373,8 +373,8 @@ snapshots:
 				},
 				"vite-plus": "catalog:",
 				"vize": {
-					"specifier": "^0.925.0",
-					"version": "0.925.0",
+					"specifier": "^0.926.0",
+					"version": "0.926.0",
 				},
 				"wrangler": {
 					"specifier": "^4.176.0",
@@ -4733,24 +4733,24 @@ snapshots:
 			},
 		},
 
-		"@vizejs/native-darwin-arm64@0.925.0": {
-			"integrity": "sha512-jrwPH9FBMHHjI8VIUgghjBhylQCbhyoJgcYdbbOaNyHoMeE7dHWe82skvIXKV0NZp6cFNFhg09GXHg82jK8Kjg==",
+		"@vizejs/native-darwin-arm64@0.926.0": {
+			"integrity": "sha512-J7ORtYqTJpGKj6smC9ifc6Id/IEk3XaOlBTfzXxuGbGcPQVToVsWdKU209Ky+xHoZUtbO44RPX4es+Sz7JVzNw==",
 			"engines": {"node": ">=22"},
 			"cpu": ["arm64"],
 			"os": ["darwin"],
 			"optional": true,
 		},
 
-		"@vizejs/native-darwin-x64@0.925.0": {
-			"integrity": "sha512-Dtu3IgMyTQD8IQgKz48VDYflkEj77/I+lNDMh9wwzNqVM6gJlUvG0mRqvz08Jua30zaEj2VQfXtSltkvCB7wGA==",
+		"@vizejs/native-darwin-x64@0.926.0": {
+			"integrity": "sha512-2mO8Sq2zjKuKuZag5NqJmxfV6SUf5+V/2Q30pIQTpUPNBIgsjJ2x4No64cCdVyIpbB955K1VH9ZDDmTCaZqbcA==",
 			"engines": {"node": ">=22"},
 			"cpu": ["x64"],
 			"os": ["darwin"],
 			"optional": true,
 		},
 
-		"@vizejs/native-linux-arm64-gnu@0.925.0": {
-			"integrity": "sha512-lFmIcJA/ZBw7u4L91d3fCKJxnucJYgdtYGCeNtboUmxg+tlq5Vgisul9EP8nXTf91HqqX/PkoPCeGpY9XKhNaQ==",
+		"@vizejs/native-linux-arm64-gnu@0.926.0": {
+			"integrity": "sha512-MQXtcCEJj9ptceclWexIyFAHQaqWrqZSHAyRo8RQtZKuTKiOEbhEe5WwcsqmOuSH8nIX42W0+bfG7wNZUmiakQ==",
 			"engines": {"node": ">=22"},
 			"cpu": ["arm64"],
 			"os": ["linux"],
@@ -4758,8 +4758,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@vizejs/native-linux-arm64-musl@0.925.0": {
-			"integrity": "sha512-E8IF9g8Ih+w+bBMb9BqgcwbSFBHwx8VUmdF4zv6aH1uyvTkumhd4QvdQ6czc+H1qdW5g+R4xL6nOxKM5lMdY9g==",
+		"@vizejs/native-linux-arm64-musl@0.926.0": {
+			"integrity": "sha512-ZjfN8/yd/BdZMPB4gYhor7wa1Vj3+HH5ZuBR+sxuIkWqJjjwbY3mHHCCFTVIb49M1iIjf9JUJQJ/fWST4FT3eg==",
 			"engines": {"node": ">=22"},
 			"cpu": ["arm64"],
 			"os": ["linux"],
@@ -4767,8 +4767,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@vizejs/native-linux-x64-gnu@0.925.0": {
-			"integrity": "sha512-q0tzCS1xLTlY/6ym4MHTzO9AeN2xvGpXidLoU/wHUc72b/bFrfXcTK7x5DaxomOqkIuDjqGnv6mfpCi5bx7iyQ==",
+		"@vizejs/native-linux-x64-gnu@0.926.0": {
+			"integrity": "sha512-NV9KeWCsnuE6oYqMlR7khPZ+ABJhzdfp4xdixbh+8Hvub0nVulbr8KhG/MStCxiYKxtVeE1kg5bonOYnjCWTkA==",
 			"engines": {"node": ">=22"},
 			"cpu": ["x64"],
 			"os": ["linux"],
@@ -4776,8 +4776,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@vizejs/native-linux-x64-musl@0.925.0": {
-			"integrity": "sha512-nNtTr4sHzI0Cjl8yOWOEAbtfSaDks40FAKA2s4hTschKdAdtGR7M/lfeCx5CB9HHXXIcDKJkKDDYmMzy46+7kg==",
+		"@vizejs/native-linux-x64-musl@0.926.0": {
+			"integrity": "sha512-68+KzcY4oKPOGslxvC9NX6ofjpDDEo8xAcqDHi0FDzB+I7ubYl2skf9hGZefRXjdK3mX2g8AEMBA2LEHvO7hyg==",
 			"engines": {"node": ">=22"},
 			"cpu": ["x64"],
 			"os": ["linux"],
@@ -4785,34 +4785,34 @@ snapshots:
 			"optional": true,
 		},
 
-		"@vizejs/native-win32-arm64-msvc@0.925.0": {
-			"integrity": "sha512-abnOHkhi5q3clawG4N7ykoz224L13z9YoYsCbFd7xGQy9sC3cApcMNMuH9njXU4p9aI+osYERm/9gwQ5oMfYNA==",
+		"@vizejs/native-win32-arm64-msvc@0.926.0": {
+			"integrity": "sha512-D6UZeNIvRc8JGH1/fxtxoQ9mEHWlvVNT2y6OnuLNeH4jj56JK/VO+fP3sUmvWe67lqaPkOJtecJ4qo5+HS0vcw==",
 			"engines": {"node": ">=22"},
 			"cpu": ["arm64"],
 			"os": ["win32"],
 			"optional": true,
 		},
 
-		"@vizejs/native-win32-x64-msvc@0.925.0": {
-			"integrity": "sha512-2xMPitaU/3+O1eoTGeeK4cWHA6+x3G0U1VcbEOV90Tkr4lZdJLsNcV63JVS68Ss+XWorI921bXAuof4dQ8Fv0w==",
+		"@vizejs/native-win32-x64-msvc@0.926.0": {
+			"integrity": "sha512-AFf7k8LLTtCFHb0avE2Sj8jwsefZFWJ1t7w0JezndEcpOjLgvAdiZPuRzm/4AsbJ3HxTK/cZD1Y8ZloLDx41Qg==",
 			"engines": {"node": ">=22"},
 			"cpu": ["x64"],
 			"os": ["win32"],
 			"optional": true,
 		},
 
-		"@vizejs/native@0.925.0": {
-			"integrity": "sha512-nQNJP0Iv0PYjI+qvSnq5hHjHv34c5BwzwhzOzGy8OFdTZNvgOtMcRbQ5gVDjHqWhoZTVQ9KoaVZ8uDOLq3CIEQ==",
+		"@vizejs/native@0.926.0": {
+			"integrity": "sha512-kWTNfzlQMCLwgrenxibxud8sUW+899JJrcQK49cNy7CPFjSNZELng7ZyhldPyXOsTJZuNiGp7xzlKShnfbgrZw==",
 			"engines": {"node": ">=22"},
 			"optionalDependencies": {
-				"@vizejs/native-darwin-arm64": "0.925.0",
-				"@vizejs/native-darwin-x64": "0.925.0",
-				"@vizejs/native-linux-arm64-gnu": "0.925.0",
-				"@vizejs/native-linux-arm64-musl": "0.925.0",
-				"@vizejs/native-linux-x64-gnu": "0.925.0",
-				"@vizejs/native-linux-x64-musl": "0.925.0",
-				"@vizejs/native-win32-arm64-msvc": "0.925.0",
-				"@vizejs/native-win32-x64-msvc": "0.925.0",
+				"@vizejs/native-darwin-arm64": "0.926.0",
+				"@vizejs/native-darwin-x64": "0.926.0",
+				"@vizejs/native-linux-arm64-gnu": "0.926.0",
+				"@vizejs/native-linux-arm64-musl": "0.926.0",
+				"@vizejs/native-linux-x64-gnu": "0.926.0",
+				"@vizejs/native-linux-x64-musl": "0.926.0",
+				"@vizejs/native-win32-arm64-msvc": "0.926.0",
+				"@vizejs/native-win32-x64-msvc": "0.926.0",
 			},
 		},
 
@@ -9354,8 +9354,8 @@ snapshots:
 			},
 		},
 
-		"vize@0.925.0": {
-			"integrity": "sha512-I4RcWbIr9fEl4krQMXUnynJLmiF85T4NNU5Btxv9EHXIXqtrqd5N27HpvgztYmDu+psWTgUt3HH3jW9OqnP4nw==",
+		"vize@0.926.0": {
+			"integrity": "sha512-8bMNYp87aU0pE42BlXFrlYeB5NRzfREvr6niaAMI2gtwPs0aiplUSAKEYyZwGvyQHexcrqiDbsw4X/Xh9PTnfw==",
 			"engines": {"node": ">=22"},
 			"hasBin": true,
 			"peerDependencies": {
@@ -9370,7 +9370,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@vizejs/native": "0.925.0",
+				"@vizejs/native": "0.926.0",
 				"oxc-transform": "0.157.0",
 			},
 			"optionalDependencies": {

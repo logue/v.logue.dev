@@ -7,10 +7,10 @@ const handleSelect = (event: Event) =>
 
 <template>
   <cds-select
+    :value="locale"
     inline=""
     size="sm"
     :label-text="t('contact.language')"
-    :value="locale"
     @cds-select-selected="handleSelect"
   >
     <cds-select-item v-for="{ code, label } in LOCALES" :key="code" :value="code">

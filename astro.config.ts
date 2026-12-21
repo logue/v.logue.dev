@@ -84,7 +84,7 @@ export default defineConfig({
       __VUE_I18N_LEGACY_API__: false,
       __INTLIFY_PROD_DEVTOOLS__: false
     },
-    plugins: [glsl(), clientObfuscator()],
+    plugins: [glsl(), !import.meta.env.VITE_DISABLE_DEVTOOLS ? clientObfuscator() : undefined],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

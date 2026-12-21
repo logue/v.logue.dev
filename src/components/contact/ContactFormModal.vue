@@ -105,45 +105,44 @@ const review = () => {
         <!-- This notice stays put, so turn off the default focus grab and close-on-Esc. -->
         <cds-callout-notification
           class="contact__notice"
+          :title="t('contact.draftNotice')"
           kind="info"
           :has-focus.prop.camel="false"
           :close-on-escape.prop.camel="false"
-          :title="t('contact.draftNotice')"
           :status-icon-description="t('contact.status.infoIcon')"
         />
 
         <cds-text-input
           name="name"
-          data-field="name"
           :label="t('contact.fields.name')"
           required=""
           autocomplete="name"
           :invalid="invalid.name || undefined"
           :invalid-text="t('contact.invalid.name')"
+          data-field="name"
         />
         <cds-text-input
           type="email"
           name="email"
-          data-field="email"
           :label="t('contact.fields.email')"
           required=""
           autocomplete="email"
           :invalid="invalid.email || undefined"
           :invalid-text="t('contact.invalid.email')"
+          data-field="email"
         />
         <cds-text-input
+          placeholder="https://"
           type="url"
           name="url"
-          data-field="url"
           :label="t('contact.optional', { label: t('contact.fields.url') })"
           autocomplete="url"
-          placeholder="https://"
           :invalid="invalid.url || undefined"
           :invalid-text="t('contact.invalid.url')"
+          data-field="url"
         />
         <cds-textarea
           name="message"
-          data-field="message"
           :label="t('contact.fields.message')"
           rows="6"
           :max-count="CONTACT_LIMITS.message"
@@ -151,6 +150,7 @@ const review = () => {
           required=""
           :invalid="invalid.message || undefined"
           :invalid-text="t('contact.invalid.message')"
+          data-field="message"
         />
 
         <!-- 人間には見えない欄。機械はここも埋める。 / Hidden from humans; bots fill it in. -->
@@ -160,9 +160,9 @@ const review = () => {
             <input
               type="text"
               name="website"
-              data-field="website"
               tabindex="-1"
               autocomplete="off"
+              data-field="website"
             />
           </label>
         </div>

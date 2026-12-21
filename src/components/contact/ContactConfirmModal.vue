@@ -168,15 +168,15 @@ const handleClosed = () => {
       <div v-show="status !== 'sent'" class="confirm">
         <p class="confirm__lead">{{ t('contact.confirm.lead') }}</p>
 
-        <cds-text-input readonly="" :label="t('contact.confirm.subject')" :value="mail.subject" />
-        <cds-textarea readonly="" rows="10" :label="t('contact.confirm.body')" :value="mail.text" />
+        <cds-text-input :value="mail.subject" readonly="" :label="t('contact.confirm.subject')" />
+        <cds-textarea :value="mail.text" readonly="" rows="10" :label="t('contact.confirm.body')" />
 
         <cds-textarea
+          :placeholder="t('contact.ai.empty')"
+          :value="suggestion"
           readonly=""
           rows="6"
           :label="t('contact.ai.label')"
-          :placeholder="t('contact.ai.empty')"
-          :value="suggestion"
         >
           <!-- eslint-disable vue/no-deprecated-slot-attribute -- These are Web Components slots, not Vue slots. -->
           <cds-ai-label
@@ -202,10 +202,10 @@ const handleClosed = () => {
         <!-- 無効なボタンは読み上げられないので、条件は補助テキストで伝える。 -->
         <!-- Screen readers skip disabled buttons, so the helper text states the condition. -->
         <cds-checkbox
-          data-field="confirmed"
           :checked="confirmed || undefined"
           :disabled="status === 'sending' || undefined"
           :helper-text="t('contact.confirm.checkHelp')"
+          data-field="confirmed"
           @cds-checkbox-changed="handleConfirm"
         >
           {{ t('contact.confirm.check') }}
