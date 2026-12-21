@@ -75,7 +75,11 @@ export default defineConfig({
   vite: {
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
-      __BUILD_DATE__: JSON.stringify(new Date().toISOString())
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+      // vue-i18n の使わない機能をバンドルから外す。 / Drop unused vue-i18n features from the bundle.
+      __VUE_I18N_FULL_INSTALL__: false,
+      __VUE_I18N_LEGACY_API__: false,
+      __INTLIFY_PROD_DEVTOOLS__: false
     },
     plugins: [glsl(), clientObfuscator()],
     resolve: {

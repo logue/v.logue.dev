@@ -119,6 +119,14 @@ cds-modal-body {
   --cds-field-hover-02: var(--modal-field-hover);
 }
 
+// チェックマークは icon-inverse、塗りは icon-primary。:root ではどちらも明るい色なので、そのままだと白い四角になる。
+// 反転面（通知など）は暗いままなので :root は変えず、ここだけ暗い色にする。
+// The check mark uses icon-inverse and its fill icon-primary. Both are light in :root, leaving a plain white square.
+// Inverse surfaces (notifications etc.) stay dark, so leave :root alone and darken it only here.
+cds-checkbox {
+  --cds-icon-inverse: var(--cds-background);
+}
+
 // CodeMirror のテーマはこの変数を見る。Plex Mono に無い和文は Plex Sans JP に任せる。どちらも ShellLayout で Google Fonts から読み込む。
 // The CodeMirror theme reads this variable. Plex Mono has no Japanese, so Plex Sans JP covers it.
 // Both are loaded from Google Fonts in ShellLayout.

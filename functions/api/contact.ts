@@ -29,8 +29,8 @@ const RECIPIENT = 'logue@hotmail.co.jp';
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 /**
- * 選択肢の値と、メールに書く表記。フロント（ContactModal.vue）と揃えること。
- * Option values and how they read in the email. Keep in sync with ContactModal.vue.
+ * 選択肢の値と、メールに書く表記。フロント（src/services/contact.ts）と揃えること。
+ * Option values and how they read in the email. Keep in sync with src/services/contact.ts.
  */
 const CHOICES = {
   employment: {
