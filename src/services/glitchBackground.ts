@@ -1,6 +1,7 @@
 import vertexSource from '@/shader/fullscreen-vertex.glsl';
 import fragmentSource from '@/shader/glitch-effect.glsl';
 import { $accessGranted } from '@/stores/audio';
+import { $pageActive } from '@/stores/page';
 
 import type { SubliminalWords } from '@/content.config';
 
@@ -230,15 +231,19 @@ export async function startGlitchBackground(
     wordsVisible = false;
   };
 
-  /** 「視差効果を減らす」設定では静止画にする / Show a still image when reduced motion is requested */
+  /**
+   * 「視差効果を減らす」設定のときと、ページが非アクティブの間は静止画にする。
+   * Show a still image when reduced motion is requested or while the page is inactive.
+   */
   const applyMotion = () => {
     stop();
     // カバーの裏では描かない / Don't render behind the cover
     if (fadeStart === Infinity) return;
+    const still = reducedMotion.matches || !$pageActive.get();
     hideWords();
-    gl.uniform1i(uAnimate, reducedMotion.matches ? 0 : 1);
+    gl.uniform1i(uAnimate, still ? 0 : 1);
     draw(performance.now());
-    if (reducedMotion.matches) return;
+    if (still) return;
     scheduleWord(performance.now());
     frame = requestAnimationFrame(tick);
   };
@@ -252,6 +257,8 @@ export async function startGlitchBackground(
     applyMotion();
   });
 
+  const unsubscribeActive = $pageActive.listen(applyMotion);
+
   const observer = new ResizeObserver(resize);
   canvas.addEventListener(
     'webglcontextlost',
@@ -260,6 +267,7 @@ export async function startGlitchBackground(
       observer.disconnect();
       reducedMotion.removeEventListener('change', applyMotion);
       unsubscribe();
+      unsubscribeActive();
       onLost();
     },
     { once: true }

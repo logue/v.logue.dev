@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, shallowRef } from 'vue';
+import { computed, onMounted, onUnmounted, shallowRef } from 'vue';
 
-import { VrmCanvas, type CameraInteractionOptions, type VrmExpressions } from 'vue-vrm';
+import {
+  VrmCanvas,
+  type CameraInteractionOptions,
+  type VrmExpressions,
+  type VrmRenderFunction,
+  type VrmThumbnailMode
+} from 'vue-vrm';
 
 import { useBeatGlitch } from '@/composables/useBeatGlitch';
 import { extractFromZip, fetchAsset, fetchVrm } from '@/services/assetLoader';
 import { $accessGranted, $audioSettled, getBeatIntensity, startAudio } from '@/stores/audio';
+import { $pageActive } from '@/stores/page';
 
 const { vrm, zip, vrma } = defineProps<{
   /** VRM ファイルのパスもしくはID / VRM file path or ID */
@@ -37,18 +44,40 @@ const expressions: VrmExpressions = { relaxed: 0.75 };
 
 const glitch = useBeatGlitch(getBeatIntensity);
 
+const pageActive = shallowRef(true);
+/** 最初のフェードインが終わったか / Whether the first fade-in has finished */
+const revealed = shallowRef(false);
+
+/**
+ * 非アクティブの間はサムネイルに切り替え、vue-vrm の更新と描画を止める。読み込み中は出さない。
+ * While inactive, switch to the thumbnail, which stops vue-vrm's updates and drawing. Never shown while loading.
+ */
+const showThumbnail = computed<VrmThumbnailMode>(() =>
+  revealed.value && !pageActive.value ? 'always' : 'never'
+);
+
+/**
+ * サムネイルが無いモデルや出現前でも、非アクティブなら描画しない。
+ * Skip drawing while inactive, even before the reveal or for models without a thumbnail.
+ */
+const render: VrmRenderFunction = context => {
+  if (pageActive.value) glitch.render(context);
+};
+
 /** フェード 1 回の長さ (ms) / Length of one fade (ms) */
 const FADE_DURATION = 1800;
 /** 表示しておく時間 (ms) / How long the avatar stays shown (ms) */
 const SHOWN_DURATION = 10_000;
 /** 消えている時間 (ms) / How long the avatar stays hidden (ms) */
 const HIDDEN_DURATION = 2000;
+/** 1 フレームで進める時間の上限 (ms) / Most time a single frame may advance (ms) */
+const MAX_FRAME_DELTA = 100;
 
 /** フェードが終わるまでアニメーションは渡さない。その間は T ポーズのまま。 / Withheld until the fade finishes; T-pose until then. */
 let pendingAnimation: ArrayBuffer | undefined;
 let disposed = false;
 let frame: number | undefined;
-let timer: ReturnType<typeof setTimeout> | undefined;
+let unsubscribeActive: (() => void) | undefined;
 
 /** モデルの読み込み完了（失敗でも解決） / Resolves once the model has loaded (or failed) */
 let resolveModel: (loaded: boolean) => void = () => {};
@@ -67,25 +96,43 @@ const whenTrue = (store: typeof $audioSettled) =>
     });
   });
 
+/**
+ * duration ミリ秒かけて進める。ページが非アクティブの間は止まり、戻ると続きから進む。
+ * Run for `duration` ms. Pauses while the page is inactive and continues from there afterwards.
+ *
+ * @param onProgress 進行度 (0.0 - 1.0) を毎フレーム受け取る / Receives the progress (0.0 - 1.0) every frame
+ */
+const play = (duration: number, onProgress?: (progress: number) => void) =>
+  new Promise<void>(resolve => {
+    let elapsed = 0;
+    let last: number | undefined;
+    const step = async (now: number) => {
+      if (!$pageActive.get()) {
+        last = undefined;
+        await whenTrue($pageActive);
+        if (!disposed) frame = requestAnimationFrame(step);
+        return;
+      }
+      // 非表示のタブでは rAF 自体が止まるので、復帰直後の大きな差分を抑える。
+      // rAF itself stops in hidden tabs, so cap the large delta right after coming back.
+      elapsed += Math.min(MAX_FRAME_DELTA, now - (last ?? now));
+      last = now;
+      onProgress?.(Math.min(1, elapsed / duration));
+      if (elapsed < duration) frame = requestAnimationFrame(step);
+      else resolve();
+    };
+    frame = requestAnimationFrame(step);
+  });
+
 /** 指定時間待つ / Wait for the given time */
-const wait = (ms: number) => new Promise<void>(resolve => (timer = setTimeout(resolve, ms)));
+const wait = (ms: number) => play(ms);
 
 /**
  * フェード進行度を from から to へ動かす。
  * Animate the fade progress from `from` to `to`.
  */
 const fade = (from: number, to: number) =>
-  new Promise<void>(resolve => {
-    const startedAt = performance.now();
-    const step = (now: number) => {
-      if (disposed) return;
-      const t = Math.min(1, (now - startedAt) / FADE_DURATION);
-      glitch.setFadeProgress(from + (to - from) * t);
-      if (t < 1) frame = requestAnimationFrame(step);
-      else resolve();
-    };
-    frame = requestAnimationFrame(step);
-  });
+  play(FADE_DURATION, t => glitch.setFadeProgress(from + (to - from) * t));
 
 /**
  * 音楽・アバター・アニメーションが揃ったらフェードインし、完了後にすべて再生する。
@@ -103,6 +150,7 @@ const run = async () => {
   }
   await fade(0, 1);
   if (disposed) return;
+  revealed.value = true;
   animationData.value = pendingAnimation;
   startAudio();
 
@@ -120,10 +168,11 @@ const run = async () => {
 onUnmounted(() => {
   disposed = true;
   if (frame !== undefined) cancelAnimationFrame(frame);
-  clearTimeout(timer);
+  unsubscribeActive?.();
 });
 
 onMounted(async () => {
+  unsubscribeActive = $pageActive.subscribe(active => (pageActive.value = active));
   void run();
   // ACCESS が押されるまでは何も取りに行かない。
   // Fetch nothing until ACCESS is pressed.
@@ -155,7 +204,8 @@ onMounted(async () => {
     :camera-distance="7"
     :camera-interaction="cameraInteraction"
     :ambient-light="{ color: '#f8f9fa', intensity: 1.2 }"
-    :render="glitch.render"
+    :render="render"
+    :show-thumbnail="showThumbnail"
     :expressions="expressions"
     bg-transparent
     @renderer:ready="glitch.onReady"
